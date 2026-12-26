@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { type Room, type Day, time } from '../shared/model'
 import { useAction } from './api'
 const week = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
@@ -15,6 +15,7 @@ const slots = Array.from({ length: 49 }, (_, index) => index)
 export default function Editor({ room, close }: { room?: Room; close: () => void }) {
   const [days, setDays] = useState<(Day | null)[]>(room?.days ?? week.map(() => defaultDay))
   const [index, select] = useState(0)
+  const saved = useRef(days.slice())
   const day = days[index]
   const action = useAction(close)
   function update(value: Day | null) {
@@ -60,7 +61,10 @@ export default function Editor({ room, close }: { room?: Room; close: () => void
         <input
           type="checkbox"
           checked={!!day}
-          onChange={() => update(day ? null : defaultDay)}
+          onChange={() => {
+            if (day) saved.current[index] = day
+            update(day ? null : (saved.current[index] ?? defaultDay))
+          }}
         />
         Рабочий день · {week[index]}
       </label>

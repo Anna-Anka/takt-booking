@@ -37,8 +37,8 @@ export default function Calendar({ business, admin }: { business: string; admin:
   const bookings = data?.bookings ?? []
   const selected = panel?.type === 'reserve' ? rooms.find((r) => r.id === panel.room) : undefined
   const days = rooms.map((room) => schedule(room, date))
-  const open = Math.min(48, ...days.map((day) => day?.open ?? 48))
-  const close = Math.max(0, ...days.map((day) => day?.close ?? 0))
+  const open = Math.min(48, ...bookings.map((b) => b.start), ...days.map((day) => day?.open ?? 48))
+  const close = Math.max(0, ...bookings.map((b) => b.end), ...days.map((day) => day?.close ?? 0))
   const slots = Array.from({ length: Math.max(close - open, 0) }, (_, i) => open + i)
   function shift(delta: number) {
     setDate(today(instant(date, 0) + delta * 86400000))
@@ -51,13 +51,6 @@ export default function Calendar({ business, admin }: { business: string; admin:
   }
   function cell(room: Room, start: number) {
     const day = schedule(room, date)
-    if (!day || start < day.open || start >= day.close)
-      return (
-        <span
-          key={start}
-          className={s.closed}
-        />
-      )
     const item = bookings.find((b) => b.room === room.id && b.start <= start && b.end > start)
     if (item && (!move || move.id !== item.id)) {
       if (item.start !== start) return null
@@ -75,6 +68,13 @@ export default function Calendar({ business, admin }: { business: string; admin:
         </button>
       )
     }
+    if (!day || start < day.open || start >= day.close)
+      return (
+        <span
+          key={start}
+          className={s.closed}
+        />
+      )
     const price = rub(quote(day, start, start + 1)!)
     if (instant(date, start) <= Date.now())
       return (

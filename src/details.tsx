@@ -14,7 +14,7 @@ export default function Details({
   const statuses = { created: 'Забронировано', confirmed: 'Подтверждено', cancelled: 'Отменено' }
   function cancel() {
     if (confirm('Отменить бронирование? Время снова станет доступно.'))
-      action.mutate({ path: '/cancel/' + item.id })
+      action.mutate({ path: '/cancel/' + item.id, data: { version: item.version } })
   }
   return (
     <article>

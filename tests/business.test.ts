@@ -77,7 +77,7 @@ it('считает цену по дню и двум ставкам, примен
   expect((await request(path, owner, { ...interval, price: 1 })).status).toBe(409)
   const short = await json<Booking>(await request(path, owner, interval), 201)
   expect(short.price).toBe(175_000)
-  await json(await request('/cancel/' + short.id, owner, {}))
+  await json(await request('/cancel/' + short.id, owner, { version: 1 }))
 
   const long = { ...interval, end: 38, price: 200_000 }
   expect(await json<Booking>(await request(path, owner, long), 201)).toMatchObject(long)
@@ -112,7 +112,7 @@ it('из двух одновременных запросов принимает
   )
   expect(bookings).toHaveLength(1)
   await json(await request(path, customer, { ...slot, start: 20, end: 22 }), 201)
-  await json(await request('/cancel/' + bookings[0].id, owner, {}))
+  await json(await request('/cancel/' + bookings[0].id, owner, { version: 1 }))
   await json(await request(path, customer, slot), 201)
 })
 
@@ -130,11 +130,12 @@ it('после конфликта сохраняет исходную бронь
   const next = { ...slot, start: 36, end: 38, price: 150_000 }
   await json(await request(path, owner, { ...next, move }), 201)
   expect((await request(path, owner, { ...slot, move })).status).toBe(409)
+  expect((await request('/cancel/' + initial.id, customer, { version: 1 })).status).toBe(409)
   const [moved] = await mine(customer)
   expect(moved).toMatchObject({ ...next, version: 2 })
   expect(moved.history[0]).toContain('09:00')
-  await json(await request('/cancel/' + initial.id, customer, {}))
-  await json(await request('/cancel/' + initial.id, customer, {}))
+  await json(await request('/cancel/' + initial.id, customer, { version: 2 }))
+  await json(await request('/cancel/' + initial.id, customer, { version: 2 }))
   expect(await outgoing(initial.id)).toEqual([
     { event: 'created', version: 1 },
     { event: 'updated', version: 2 },
@@ -159,10 +160,10 @@ it('защищает чужие данные и показывает клиен�
   expect((await request('/rooms', b.owner, a.room)).status).toBe(404)
   expect((await request(a.path, customer, b.slot)).status).toBe(404)
   expect((await request(a.path, customer, { ...a.slot, phone: number() })).status).toBe(403)
-  expect((await request('/cancel/' + saved.id, b.owner, {})).status).toBe(404)
+  expect((await request('/cancel/' + saved.id, b.owner, { version: 1 })).status).toBe(404)
   const calendar = await json<{ bookings: unknown[] }>(await request(a.calendar))
   expect(calendar.bookings).toEqual([{ room: a.room.id, start: 18, end: 20 }])
-  await json(await request('/cancel/' + saved.id, customer, {}))
+  await json(await request('/cancel/' + saved.id, customer, { version: 1 }))
   expect((await mine(customer)).find((item) => item.company === 'Студия Б')?.status).toBe('created')
 })
 

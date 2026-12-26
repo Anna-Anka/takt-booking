@@ -121,7 +121,12 @@ app.post('/book/:business', async (c) => {
   return c.json(await reserve(id.parse(c.req.param('business')), current, data, data.move), 201)
 })
 app.post('/cancel/:id', async (c) =>
-  c.json(await change(id.parse(c.req.param('id')), { user: await user(c) })),
+  c.json(
+    await change(id.parse(c.req.param('id')), {
+      user: await user(c),
+      version: z.object({ version: z.number().int().positive() }).parse(await c.req.json()).version,
+    }),
+  ),
 )
 app.post('/webhook', async (c) => {
   const body = await c.req.text()

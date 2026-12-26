@@ -110,7 +110,7 @@ export async function reserve(
 export async function change(
   id: string,
   actor:
-    | { user: string }
+    | { user: string; version: number }
     | { business: string; eventId: string; version: number; status: 'confirmed' | 'cancelled' },
 ) {
   return db.transaction(async (tx) => {
@@ -129,6 +129,8 @@ export async function change(
       if (actor.version < item.version) return { stale: true }
       if (actor.version > item.version) fail('Ожидается предыдущая версия')
     }
+    if (!external && item.status !== 'cancelled' && actor.version !== item.version)
+      fail('Бронь изменилась. Проверьте обновлённые данные.')
     const status = external ? actor.status : 'cancelled'
     if (item.status === 'cancelled' || item.status === status) return { unchanged: true }
     if (instant(item.date, item.start) <= Date.now()) fail('Бронирование уже началось')

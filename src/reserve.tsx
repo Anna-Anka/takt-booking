@@ -30,13 +30,15 @@ export default function Reserve({
   )
   const limit = Math.min(day?.close ?? 0, ...taken.map((item) => item.start))
   const options = Array.from({ length: Math.max(0, limit - start) }, (_, i) => start + i + 1)
-  const [end, setEnd] = useState(Math.min(limit, start + (move ? move.end - move.start : 2)))
+  const [end, setEnd] = useState(move ? start + move.end - move.start : Math.min(limit, start + 2))
   const price = quote(day, start, end)
   const [review, setReview] = useState(price)
   const changed = review !== price
+  const label = move ? 'Подтвердить перенос' : 'Забронировать'
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (changed) {
+      action.reset()
       setReview(price)
       return
     }
@@ -69,7 +71,12 @@ export default function Reserve({
       </p>
       {move && (
         <p>
-          Перенос для +{move.phone} · было {rub(move.price)}
+          Перенос для +{move.phone} · было {(move.end - move.start) / 2} ч · {rub(move.price)}
+        </p>
+      )}
+      {end > limit && (
+        <p role="alert">
+          Прежняя длительность недоступна. Выберите другое время окончания или начало.
         </p>
       )}
       <label>
@@ -123,9 +130,7 @@ export default function Reserve({
               {!admin && <p>Ваш телефон · +{data.phone}</p>}
               {changed && <p role="alert">Стоимость изменилась. Проверьте новую сумму.</p>}
               {action.error && <p role="alert">{action.error.message}</p>}
-              <button disabled={action.isPending}>
-                {changed ? 'Принять новую цену' : move ? 'Подтвердить перенос' : 'Забронировать'}
-              </button>
+              <button disabled={action.isPending}>{changed ? 'Принять новую цену' : label}</button>
             </form>
           )}
         </>

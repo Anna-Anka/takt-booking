@@ -47,6 +47,11 @@ nav {
   gap: 22px;
 }
 
+a {
+  color: var(--green);
+  text-underline-offset: 4px;
+}
+
 nav a {
   text-decoration: none;
   color: var(--muted);
@@ -59,11 +64,6 @@ nav a[aria-current] {
 
 main {
   padding: 42px 0;
-}
-
-a {
-  color: var(--green);
-  text-underline-offset: 4px;
 }
 
 h1,
