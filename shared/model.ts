@@ -9,21 +9,42 @@ export const id = z.string().uuid()
 export const title = z.string().trim().min(1).max(70)
 const rate = z.number().int().min(100).max(10000000)
 const step = z.number().int().min(0).max(48)
-export const day = z
-  .object({
-    open: step,
-    split: step,
-    close: step,
-    first: rate,
-    second: rate,
-    threshold: step.min(1),
-    discount: z.number().int().min(0).max(99),
-  })
-  .refine((d) => d.open < d.close && d.open <= d.split && d.split <= d.close)
+const hours = z.object({
+  open: step,
+  close: step,
+  threshold: step.min(1),
+  discount: z.number().int().min(0).max(99),
+})
+const bands = z
+  .array(z.object({ end: step, rate }))
+  .min(1)
+  .max(48)
+export const day = hours
+  .extend({ bands })
+  .strict()
+  .refine(
+    (d) =>
+      d.bands.at(-1)?.end === d.close &&
+      d.bands.every((b, i) => b.end > (d.bands[i - 1]?.end ?? d.open)),
+  )
+
+// Previously saved rooms have one split, including days with the split at opening or closing.
+const legacyDay = hours
+  .extend({ split: step, first: rate, second: rate })
+  .strict()
+  .refine((d) => d.open <= d.split && d.split <= d.close)
+  .transform(({ split, first, second, ...rest }) => ({
+    ...rest,
+    bands: [
+      ...(split > rest.open ? [{ end: split, rate: first }] : []),
+      ...(split < rest.close ? [{ end: rest.close, rate: second }] : []),
+    ],
+  }))
+  .pipe(day)
 export const roomInput = z.object({
   name: title,
   days: z
-    .array(day.nullable())
+    .array(z.union([day, legacyDay]).nullable())
     .length(7)
     .refine((days) => days.some(Boolean)),
 })
@@ -66,12 +87,24 @@ export function instant(date: string, start: number) {
 export function schedule(room: Room, date: string) {
   return room.days[(new Date(date).getUTCDay() + 6) % 7]
 }
+export function portions(day: Day, start: number, end: number) {
+  return day.bands
+    .map((band, index) => ({
+      start: Math.max(start, day.bands[index - 1]?.end ?? day.open),
+      end: Math.min(end, band.end),
+      rate: band.rate,
+    }))
+    .filter((part) => part.end > part.start)
+}
+
 export function quote(day: Day | null, start: number, end: number) {
   if (!day || start < day.open || end > day.close || end <= start) return null
-  const before = Math.max(0, Math.min(end, day.split) - start)
-  const after = end - start - before
+  const units = portions(day, start, end).reduce(
+    (sum, part) => sum + (part.end - part.start) * part.rate,
+    0,
+  )
   const percent = end - start >= day.threshold ? 100 - day.discount : 100
-  return Math.round(((before * day.first + after * day.second) * percent) / 200)
+  return Math.round((units * percent) / 200)
 }
 export function rub(value: number) {
   return (value / 100).toLocaleString('ru-RU') + ' ₽'

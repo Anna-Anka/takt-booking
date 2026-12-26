@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { instant, time, quote, rub, schedule, type Booking, type Room } from '../shared/model'
+import {
+  instant,
+  time,
+  portions,
+  quote,
+  rub,
+  schedule,
+  type Booking,
+  type Room,
+} from '../shared/model'
 import { useAccount, useAction } from './api'
 import Login from './login'
 type Props = {
@@ -98,16 +107,11 @@ export default function Reserve({
       </label>
       {price && end <= limit && (
         <>
-          {start < day.split && (
-            <p>
-              {time(start)}–{time(Math.min(end, day.split))} · {rub(day.first)}/ч
+          {portions(day, start, end).map((part) => (
+            <p key={part.start}>
+              {time(part.start)}–{time(part.end)} · {rub(part.rate)}/ч
             </p>
-          )}
-          {end > day.split && (
-            <p>
-              {time(Math.max(start, day.split))}–{time(end)} · {rub(day.second)}/ч
-            </p>
-          )}
+          ))}
           {end - start >= day.threshold && day.discount > 0 && (
             <p>Скидка за длительность · {day.discount}%</p>
           )}

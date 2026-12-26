@@ -291,3 +291,29 @@ it('отправляет HTTP повторно после 500, получате�
     api.close()
   }
 })
+
+it('считает три интервала после сохранения сетки и проверяет цену при бронировании', async () => {
+  const { owner, room, path, slot, calendar } = await setup()
+  const day = {
+    open: 18,
+    close: 44,
+    bands: [
+      { end: 24, rate: 80000 },
+      { end: 36, rate: 100000 },
+      { end: 44, rate: 150000 },
+    ],
+    threshold: 16,
+    discount: 10,
+  }
+  const save = (bands: typeof day.bands) =>
+    request('/rooms', owner, { ...room, days: [{ ...day, bands }, ...schedule.slice(1)] })
+  for (const ends of [[], [18, 44], [24, 24, 44], [36, 24, 44], [24, 42], [45]]) {
+    expect((await save(ends.map((end) => ({ end, rate: 100000 })))).status).toBe(400)
+  }
+  await json(await save(day.bands))
+  const current = await json<{ rooms: Room[] }>(await request(calendar))
+  expect(current.rooms[0].days[0]).toEqual(day)
+  const full = { ...slot, start: 23, end: 39, price: 778500 }
+  expect((await request(path, owner, { ...full, price: 865000 })).status).toBe(409)
+  expect(await json<Booking>(await request(path, owner, full), 201)).toMatchObject(full)
+})

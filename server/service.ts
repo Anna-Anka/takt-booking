@@ -1,3 +1,4 @@
+import { roomInput } from '../shared/model'
 import { HTTPException } from 'hono/http-exception'
 import type { z } from 'zod'
 import {
@@ -63,7 +64,7 @@ export async function reserve(
     if (!hall) fail('Зал не найден', 404)
     if ((move || details.phone) && hall.owner !== user) fail('Доступ запрещён', 403)
     if (instant(date, start) <= Date.now()) fail('Выберите будущее время')
-    const total = quote(schedule(hall, date), start, end)
+    const total = quote(schedule({ ...hall, ...roomInput.parse(hall) }, date), start, end)
     if (!total) fail('Зал закрыт в это время')
     if (total !== price) fail('Тариф изменился. Проверьте новую цену и подтвердите ещё раз.')
     let result

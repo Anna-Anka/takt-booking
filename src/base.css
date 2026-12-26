@@ -226,3 +226,12 @@ dialog::backdrop {
     padding: 16px;
   }
 }
+
+fieldset {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}

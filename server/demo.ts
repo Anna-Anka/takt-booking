@@ -15,10 +15,13 @@ if (business) {
   for (const [index, name] of names.entries()) {
     const day = {
       open: 18,
-      split: 36,
+
       close: 44,
-      first: 100000 + index * 10000,
-      second: 150000 + index * 10000,
+      bands: [
+        { end: 24, rate: 80000 + index * 10000 },
+        { end: 36, rate: 100000 + index * 10000 },
+        { end: 44, rate: 150000 + index * 10000 },
+      ],
       threshold: 4,
       discount: 10,
     }

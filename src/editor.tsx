@@ -1,17 +1,21 @@
+import Rates from './rates'
 import { useRef, useState } from 'react'
-import { type Room, type Day, time } from '../shared/model'
+import { type Room, type Day, day as daySchema } from '../shared/model'
 import { useAction } from './api'
 const week = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
 const defaultDay: Day = {
   open: 18,
-  split: 36,
+
   close: 44,
-  first: 100000,
-  second: 150000,
+  bands: [
+    { end: 36, rate: 100000 },
+    { end: 44, rate: 150000 },
+  ],
+
   threshold: 4,
   discount: 0,
 }
-const slots = Array.from({ length: 49 }, (_, index) => index)
+
 export default function Editor({ room, close }: { room?: Room; close: () => void }) {
   const [days, setDays] = useState<(Day | null)[]>(room?.days ?? week.map(() => defaultDay))
   const [index, select] = useState(0)
@@ -29,9 +33,7 @@ export default function Editor({ room, close }: { room?: Room; close: () => void
     const name = new FormData(event.currentTarget).get('name')
     action.mutate({ path: '/rooms', data: { name, days, id: room?.id } })
   }
-  const invalid = days.findIndex(
-    (d) => d && (d.open >= d.close || d.open > d.split || d.split > d.close),
-  )
+  const invalid = days.findIndex((d) => d && !daySchema.safeParse(d).success)
   return (
     <form onSubmit={submit}>
       <h2>{room ? 'Настройки зала' : 'Новый зал'}</h2>
@@ -50,6 +52,7 @@ export default function Editor({ room, close }: { room?: Room; close: () => void
           <button
             type="button"
             className={index === i ? '' : 'quiet'}
+            aria-pressed={index === i}
             key={name}
             onClick={() => select(i)}
           >
@@ -70,44 +73,10 @@ export default function Editor({ room, close }: { room?: Room; close: () => void
       </label>
       {day && (
         <>
-          <div className="row">
-            {(['open', 'split', 'close'] as const).map((field, i) => (
-              <label key={field}>
-                {['Открытие', 'Смена тарифа', 'Закрытие'][i]}
-                <select
-                  value={day[field]}
-                  onChange={(e) => update({ ...day, [field]: Number(e.target.value) })}
-                >
-                  {slots.map((value) => (
-                    <option
-                      key={value}
-                      value={value}
-                    >
-                      {time(value)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-          </div>
-          <div className="row">
-            {(['first', 'second'] as const).map((field, i) => (
-              <label key={field}>
-                {i ? 'После' : 'До'} {time(day.split)} · ₽/час
-                <input
-                  type="number"
-                  min={1}
-                  max={100000}
-                  step={0.01}
-                  required
-                  value={day[field] / 100 || ''}
-                  onChange={(e) =>
-                    update({ ...day, [field]: Math.round(Number(e.target.value) * 100) })
-                  }
-                />
-              </label>
-            ))}
-          </div>
+          <Rates
+            day={day}
+            update={update}
+          />
           <div className="row">
             <label>
               От скольких часов
@@ -142,9 +111,7 @@ export default function Editor({ room, close }: { room?: Room; close: () => void
           </button>
         </>
       )}
-      {invalid !== -1 && (
-        <p role="alert">{week[invalid]} · Проверьте порядок открытия, смены тарифа и закрытия</p>
-      )}
+      {invalid !== -1 && <p role="alert">{week[invalid]} · Проверьте часы, ставки и скидку</p>}
       {!days.some(Boolean) && <p role="alert">Выберите хотя бы один рабочий день</p>}
       {action.error && <p role="alert">{action.error.message}</p>}
       <button disabled={action.isPending || invalid !== -1 || !days.some(Boolean)}>

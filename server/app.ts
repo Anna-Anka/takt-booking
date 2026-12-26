@@ -102,7 +102,11 @@ app.get('/calendar/:id', async (c) => {
     db,
     sql`select ${fields} from bookings a join rooms r on r.id=a.room where r.business=${key} and a.date=${date} and a.status!='cancelled' order by a.start`,
   )
-  return c.json({ org, rooms, bookings })
+  return c.json({
+    org,
+    rooms: rooms.map((room) => ({ id: room.id, ...roomInput.parse(room) })),
+    bookings,
+  })
 })
 app.get('/mine', async (c) => {
   const current = await user(c)
