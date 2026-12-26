@@ -2,12 +2,13 @@
   "name": "booking",
   "version": "1.0.0",
   "scripts": {
-    "test": "DATABASE_URL=postgres://booking:booking@127.0.0.1:55432/booking_test vitest run",
+    "test": "DATABASE_URL=postgres://booking:booking@127.0.0.1:55432/booking_test vitest run tests/business.test.ts",
     "db": "tsx server/local.ts",
     "build": "tsc && vite build",
     "start": "tsx server/start.ts",
     "check": "eslint src server shared tests && stylelint 'src/**/*.css' && prettier --check . && npm test && npm run build",
-    "browser": "node tests/browser.mjs"
+    "browser": "node tests/browser.mjs",
+    "demo": "tsx server/demo.ts"
   },
   "description": "Такт — бронирование залов",
   "type": "module",

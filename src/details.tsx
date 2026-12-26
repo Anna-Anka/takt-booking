@@ -20,7 +20,7 @@ export default function Details({
     <article>
       <small>{statuses[item.status]}</small>
       <h2>
-        {item.company ?? '+' + item.phone} · {item.hall}
+        {move ? '+' + item.phone : item.company} · {item.hall}
       </h2>
       <strong>
         {item.date} · {time(item.start)}–{time(item.end)} · {rub(item.price)}

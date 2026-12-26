@@ -33,13 +33,16 @@ export default function Calendar({ business, admin }: { business: string; admin:
     '/calendar/' + business + '?date=' + date + '&admin=' + Number(admin),
   )
   const link = '/b/' + business
-  const rooms = data?.rooms ?? []
+  const rooms = [...(data?.rooms ?? [])].sort((a, b) =>
+    a.name.localeCompare(b.name, 'ru', { numeric: true }),
+  )
   const bookings = data?.bookings ?? []
   const selected = panel?.type === 'reserve' ? rooms.find((r) => r.id === panel.room) : undefined
   const days = rooms.map((room) => schedule(room, date))
   const open = Math.min(48, ...bookings.map((b) => b.start), ...days.map((day) => day?.open ?? 48))
   const close = Math.max(0, ...bookings.map((b) => b.end), ...days.map((day) => day?.close ?? 0))
   const slots = Array.from({ length: Math.max(close - open, 0) }, (_, i) => open + i)
+  const ended = !!slots.length && instant(date, close - 1) <= Date.now()
   function shift(delta: number) {
     setDate(today(instant(date, 0) + delta * 86400000))
     notify('')
@@ -133,6 +136,7 @@ export default function Calendar({ business, admin }: { business: string; admin:
           <button
             className="quiet"
             aria-label="Назад"
+            disabled={date <= '2000-01-02'}
             onClick={() => shift(-1)}
           >
             ‹
@@ -150,6 +154,7 @@ export default function Calendar({ business, admin }: { business: string; admin:
           <button
             className="quiet"
             aria-label="Вперёд"
+            disabled={date >= '2099-12-30'}
             onClick={() => shift(1)}
           >
             ›
@@ -186,10 +191,22 @@ export default function Calendar({ business, admin }: { business: string; admin:
       )}
       {!!rooms.length && (
         <>
-          <p>
-            Выберите начало брони в свободной ячейке. Длительность и итоговая цена — на следующем
-            шаге.
-          </p>
+          {ended ? (
+            <p>
+              На эту дату время уже прошло.{' '}
+              <button
+                className="quiet"
+                onClick={() => setDate(today(Date.now() + 86400000))}
+              >
+                Перейти на завтра
+              </button>
+            </p>
+          ) : (
+            <p>
+              Выберите начало брони в свободной ячейке. Длительность и итоговая цена — на следующем
+              шаге.
+            </p>
+          )}
           {!slots.length && <p>В этот день все залы закрыты.</p>}
           <div className={s.board}>
             <div

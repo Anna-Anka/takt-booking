@@ -79,6 +79,13 @@ try {
     if (process.env.SHOTS)
       await page.screenshot({ path: '.codex/' + page.viewportSize().width + '.png' })
   }
+  for (const width of [390, 768, 1440, 1920]) {
+    await client.setViewportSize({ width, height: 900 })
+    assert.equal(
+      await client.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      true,
+    )
+  }
   assert.deepEqual(errors, [])
   console.log('OK: 2 sessions, price, booking, move, history, cancel, 30 rooms')
 } catch (error) {
