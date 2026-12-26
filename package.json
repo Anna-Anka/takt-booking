@@ -1,0 +1,50 @@
+{
+  "name": "booking",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "DATABASE_URL=postgres://booking:booking@127.0.0.1:55432/booking_test vitest run",
+    "db": "tsx server/local.ts",
+    "build": "tsc && vite build",
+    "start": "tsx server/start.ts",
+    "check": "eslint src server shared tests && stylelint 'src/**/*.css' && prettier --check . && npm test && npm run build"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "type": "module",
+  "dependencies": {
+    "@hono/node-server": "^2.2.0",
+    "@tanstack/react-query": "^5.108.10",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^5.0.6",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.94.0",
+    "react-router-dom": "^7.18.8",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "eslint": "^9.39.5",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "stylelint": "^16.26.1",
+    "stylelint-config-standard": "^38.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

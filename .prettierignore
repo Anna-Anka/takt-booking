@@ -1,0 +1,4 @@
+dist
+.pg
+.codex
+package-lock.json
