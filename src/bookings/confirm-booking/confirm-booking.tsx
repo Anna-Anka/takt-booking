@@ -1,7 +1,7 @@
 import type { SubmitEventHandler } from 'react'
 import { useAccount } from '@/api'
-import { Login } from '@/auth/login/login'
-import { InputField } from '@/ui/input-field/input-field'
+import { Login } from '@/auth/login'
+import { InputField } from '@/ui/input-field'
 
 type Props = {
   admin: boolean

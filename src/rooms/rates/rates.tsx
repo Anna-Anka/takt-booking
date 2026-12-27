@@ -1,5 +1,5 @@
-import { SelectField } from '@/ui/select-field/select-field'
-import { RateBand } from '../rate-band/rate-band'
+import { SelectField } from '@/ui/select-field'
+import { RateBand } from '../rate-band'
 import { SLOTS_PER_DAY } from '@shared/units'
 import { time } from '@shared/time'
 import { type Day } from '@shared/model'

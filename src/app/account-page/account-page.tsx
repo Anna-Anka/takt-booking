@@ -1,8 +1,8 @@
 import { useAccount } from '@/api'
-import { Login } from '@/auth/login/login'
-import { Calendar } from '@/calendar/calendar'
-import { Mine } from '@/bookings/mine/mine'
-import { CreateStudio } from '../create-studio/create-studio'
+import { Login } from '@/auth/login'
+import { Calendar } from '@/calendar'
+import { Mine } from '@/bookings/mine'
+import { CreateStudio } from '../create-studio'
 import s from './account-page.module.css'
 
 type Props = {

@@ -1,9 +1,9 @@
 import { instant, time } from '@shared/time'
 import { rub } from '@shared/pricing'
 import { SLOTS_PER_HOUR } from '@shared/units'
-import { ConfirmBooking } from '../confirm-booking/confirm-booking'
-import { EndTime } from '../end-time/end-time'
-import { PriceSummary } from '../price-summary/price-summary'
+import { ConfirmBooking } from '../confirm-booking'
+import { EndTime } from '../end-time'
+import { PriceSummary } from '../price-summary'
 import { useReservation, type ReservationProps } from '../use-reservation'
 
 export function Reserve(props: ReservationProps) {

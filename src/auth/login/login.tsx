@@ -1,4 +1,4 @@
-import { InputField } from '@/ui/input-field/input-field'
+import { InputField } from '@/ui/input-field'
 import { useForm } from 'react-hook-form'
 import { useAction } from '@/api'
 

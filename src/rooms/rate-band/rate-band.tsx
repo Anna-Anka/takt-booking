@@ -1,5 +1,5 @@
-import { SelectField } from '@/ui/select-field/select-field'
-import { InputField } from '@/ui/input-field/input-field'
+import { SelectField } from '@/ui/select-field'
+import { InputField } from '@/ui/input-field'
 import { type Day } from '@shared/model'
 import { time } from '@shared/time'
 import { KOPECKS_PER_RUBLE, SLOTS_PER_DAY } from '@shared/units'

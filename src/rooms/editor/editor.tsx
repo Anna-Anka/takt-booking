@@ -1,10 +1,10 @@
-import { InputField } from '@/ui/input-field/input-field'
+import { InputField } from '@/ui/input-field'
 import type { SubmitEvent } from 'react'
 import type { Room } from '@shared/model'
 import { useAction } from '@/api'
 import { useSchedule, week } from '../use-schedule'
-import { Rates } from '../rates/rates'
-import { Discount } from '../discount/discount'
+import { Rates } from '../rates'
+import { Discount } from '../discount'
 
 type Props = {
   room?: Room

@@ -1,4 +1,4 @@
-import { OccupiedCell } from '../occupied-cell/occupied-cell'
+import { OccupiedCell } from '../occupied-cell'
 import { type Room, type Booking } from '@shared/model'
 import { schedule, instant, time } from '@shared/time'
 import { quote, rub } from '@shared/pricing'

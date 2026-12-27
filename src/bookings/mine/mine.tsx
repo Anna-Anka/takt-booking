@@ -1,7 +1,7 @@
 import { useData } from '@/api'
 import { type Booking } from '@shared/model'
 import { instant } from '@shared/time'
-import { Details } from '../details/details'
+import { Details } from '../details'
 
 export function Mine() {
   const { data, error } = useData<Booking[]>('/mine')

@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom'
-import { Board } from './board/board'
-import { DatePicker } from './date-picker/date-picker'
-import { CalendarPanel } from './panel/panel'
-import { Toolbar } from './toolbar/toolbar'
+import { Board } from './board'
+import { DatePicker } from './date-picker'
+import { CalendarPanel } from './panel'
+import { Toolbar } from './toolbar'
 import { useCalendar, type CalendarProps } from './use-calendar'
 
 export function Calendar({ business, admin }: CalendarProps) {

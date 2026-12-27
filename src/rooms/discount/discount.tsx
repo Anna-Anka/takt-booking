@@ -1,4 +1,4 @@
-import { InputField } from '@/ui/input-field/input-field'
+import { InputField } from '@/ui/input-field'
 import type { Day } from '@shared/model'
 import { SLOTS_PER_HOUR } from '@shared/units'
 

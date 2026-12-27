@@ -1,7 +1,7 @@
-import { Modal } from '@/ui/modal/modal'
-import { Editor } from '@/rooms/editor/editor'
-import { Reserve } from '@/bookings/reserve/reserve'
-import { Details } from '@/bookings/details/details'
+import { Modal } from '@/ui/modal'
+import { Editor } from '@/rooms/editor'
+import { Reserve } from '@/bookings/reserve'
+import { Details } from '@/bookings/details'
 import type { Panel, CalendarProps, useCalendar } from '../use-calendar'
 
 type Props = CalendarProps &

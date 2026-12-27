@@ -2,7 +2,7 @@ import type { Day } from '@shared/model'
 import { time } from '@shared/time'
 import { quote, rub } from '@shared/pricing'
 import { SLOTS_PER_HOUR } from '@shared/units'
-import { SelectField } from '@/ui/select-field/select-field'
+import { SelectField } from '@/ui/select-field'
 
 type Props = {
   day: Day

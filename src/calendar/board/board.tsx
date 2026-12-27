@@ -3,7 +3,7 @@ import { type Room, type Booking } from '@shared/model'
 import { time, today } from '@shared/time'
 import { DAY_MS } from '@shared/units'
 import type { Panel } from '../use-calendar'
-import { Cell } from '../cell/cell'
+import { Cell } from '../cell'
 import s from './board.module.css'
 
 type Props = {
