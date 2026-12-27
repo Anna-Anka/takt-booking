@@ -1,3 +1,4 @@
+import { checkCompanies } from './support/companies.mjs'
 import { checkEditor } from './support/editor.mjs'
 import { checkLargeCalendar } from './support/large-calendar.mjs'
 import { chromium } from 'playwright'
@@ -19,8 +20,24 @@ for (const page of [admin, client]) {
 const click = (page, name) => page.getByRole('button', { name, exact: true }).click()
 
 async function login(page) {
-  await page.getByLabel('Телефон', { exact: true }).fill('79' + randomInt(100000000, 999999999))
-  await page.getByLabel(/Тестовый код/).fill('0000')
+  const number = '79' + randomInt(100000000, 999999999)
+  const phone = page.getByLabel('Телефон', { exact: true })
+  const code = page.getByLabel('Код подтверждения')
+
+  assert.equal(await code.count(), 0)
+  await phone.fill('123')
+  await click(page, 'Получить код')
+  await page.getByText(/Введите номер с/).waitFor()
+
+  await phone.fill(number)
+  await click(page, 'Получить код')
+  await page.getByText(/SMS не отправляется/).waitFor()
+  await click(page, 'Изменить номер')
+  assert.equal(await phone.inputValue(), number)
+  await click(page, 'Получить код')
+  await page.getByText('+' + number, { exact: true }).waitFor()
+
+  await code.fill('0000')
   await click(page, 'Войти')
 }
 
@@ -84,9 +101,15 @@ async function moveAndCancel() {
   await admin.getByText('Бронь перенесена').waitFor()
   await client.goto(app + '/mine')
   await client.reload()
-  await client.getByText(/До переноса/).waitFor()
+  const notice = client.getByText('Администратор перенёс бронь')
+  await notice.waitFor()
+  await client.getByText(/До переноса.*16:30–19:00/).waitFor()
+  await client.getByText(/10:00–12:30/).waitFor()
   await click(client, 'Отменить бронь')
   await client.getByText('Отменено').waitFor()
+  await client.reload()
+  await client.getByRole('heading', { name: 'История' }).waitFor()
+  await notice.waitFor()
   await admin.reload()
   await admin.getByText('Настроить').waitFor()
 }
@@ -98,8 +121,10 @@ try {
   await moveAndCancel()
   await checkLargeCalendar({ admin, client, app, link, click })
 
+  await checkCompanies({ admin, client, app, link, login, click })
+
   assert.deepEqual(errors, [])
-  console.log('OK: 2 sessions, price, booking, move, history, cancel, 30 rooms')
+  console.log('OK: 2 sessions, price, booking, move, history, cancel, 30 rooms, two companies')
 } catch (error) {
   console.error(
     (await client.innerText('body')).slice(0, 320),

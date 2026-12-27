@@ -29,6 +29,12 @@ export function Details({ item, move, close }: Props) {
       <strong>
         {item.date} · {time(item.start)}–{time(item.end)} · {rub(item.price)}
       </strong>
+
+      {item.history.length > 0 && (
+        <p>
+          <strong>Администратор перенёс бронь</strong>
+        </p>
+      )}
       {item.history.map((note, index) => (
         <p key={index}>{note}</p>
       ))}
