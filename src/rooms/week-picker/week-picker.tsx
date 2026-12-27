@@ -1,3 +1,4 @@
+import s from './week-picker.module.css'
 import type { Room } from '@shared/model'
 import { week } from '../use-schedule'
 
@@ -11,7 +12,7 @@ type Props = {
 export function WeekPicker({ days, index, select, toggle }: Props) {
   return (
     <>
-      <div className="row">
+      <div className={s.week}>
         {week.map((name, i) => (
           <button
             type="button"

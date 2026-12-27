@@ -1,15 +1,46 @@
-.close {
-  float: right;
-  font-size: 20px;
-  padding: 4px 12px;
-}
-
 .modal {
+  --inset: 24px;
+
+  position: fixed;
   width: min(94vw, 540px);
   max-width: 96vw;
   max-height: 92dvh;
+  padding: var(--inset);
 }
 
 .modal::backdrop {
   background-color: var(--backdrop);
+}
+
+.close {
+  position: absolute;
+  top: var(--inset);
+  right: var(--inset);
+  width: 42px;
+  font-size: 20px;
+  padding: 4px;
+}
+
+.modal > h2:first-of-type,
+.modal > form > h2:first-child,
+.modal > p:first-of-type {
+  padding-right: 52px;
+}
+
+.modal > article {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.modal > article > small {
+  display: block;
+  padding-right: 52px;
+  min-height: 36px;
+}
+
+@media (width <= 600px) {
+  .modal {
+    --inset: 16px;
+  }
 }

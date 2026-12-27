@@ -1,3 +1,4 @@
+import { checkEditor } from './support/editor.mjs'
 import { checkLargeCalendar } from './support/large-calendar.mjs'
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
@@ -30,6 +31,7 @@ async function createStudio() {
   await click(admin, 'Создать компанию')
   await click(admin, '+ Зал')
   await admin.getByLabel('Название зала').fill('Лофт')
+  await checkEditor(admin)
   await admin.getByText('Разделить интервал').first().click()
   await admin.getByRole('combobox', { name: 'До', exact: true }).first().selectOption('34')
   await admin.getByLabel('₽/час').first().fill('800')

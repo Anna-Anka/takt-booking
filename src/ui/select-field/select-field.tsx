@@ -1,3 +1,4 @@
+import s from './select-field.module.css'
 import type { ChangeEvent, ReactNode } from 'react'
 
 type Props = {
@@ -15,12 +16,14 @@ export function SelectField({ label, value, onChange, children }: Props) {
   return (
     <label>
       {label}
-      <select
-        value={value}
-        onChange={select}
-      >
-        {children}
-      </select>
+      <span className={s.wrapper}>
+        <select
+          value={value}
+          onChange={select}
+        >
+          {children}
+        </select>
+      </span>
     </label>
   )
 }
