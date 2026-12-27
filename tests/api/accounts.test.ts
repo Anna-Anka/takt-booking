@@ -56,3 +56,20 @@ it('показывает созданную администратором бр�
     (await request({ path, cookie: client, data: { ...slot, date: '2099-01-07' } })).status,
   ).toBe(409)
 })
+
+it('владелец бронирует свой зал по тарифу и освобождает его при отмене', async () => {
+  const { owner, path, slot } = await setup()
+  const { phone } = await json<{ phone: string }>(await request({ path: '/me', cookie: owner }))
+  const client = await login()
+
+  const booking = await json<Booking>(
+    await request({ path, cookie: owner, data: { ...slot, phone } }),
+    201,
+  )
+
+  expect(await mine(owner)).toMatchObject([{ id: booking.id, price: slot.price }])
+  expect((await request({ path, cookie: client, data: slot })).status).toBe(409)
+
+  await json(await request({ path: '/cancel/' + booking.id, cookie: owner, data: { version: 1 } }))
+  await json(await request({ path, cookie: client, data: slot }), 201)
+})

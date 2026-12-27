@@ -5,3 +5,7 @@ dist/
 .codex/
 AGENTS.md
 *.log
+
+.vercel/
+.env.*
+*.zip
