@@ -40,6 +40,7 @@ export default [
   {
     rules: {
       'no-nested-ternary': 'error',
+      'max-params': ['error', 2],
       curly: ['error', 'all'],
       'brace-style': ['error', '1tbs'],
       'no-restricted-imports': [

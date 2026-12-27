@@ -25,7 +25,14 @@ function number() {
   return '79' + randomInt(1_000_000_000).toString().padStart(9, '0')
 }
 
-function request(path: string, cookie = '', data?: object, signature = '') {
+type ApiRequest = {
+  path: string
+  cookie?: string
+  data?: object
+  signature?: string
+}
+
+function request({ path, cookie = '', data, signature = '' }: ApiRequest) {
   return app.request('/api' + path, {
     method: data ? 'POST' : 'GET',
     headers: { cookie, 'content-type': 'application/json', 'x-signature': signature },
@@ -42,7 +49,7 @@ async function json<T>(response: Response, status = 200): Promise<T> {
 }
 
 async function login(phone = number()) {
-  const response = await request('/login', '', { phone, code: '0000' })
+  const response = await request({ path: '/login', cookie: '', data: { phone, code: '0000' } })
 
   await json(response)
   const cookie = response.headers.get('set-cookie')?.split(';')[0]
@@ -56,8 +63,15 @@ async function login(phone = number()) {
 
 async function setup(name = 'Ипанема') {
   const owner = await login()
-  const company = await json<Business>(await request('/businesses', owner, { name }), 201)
-  const room = await json<Room>(await request('/rooms', owner, { name: 'Зал', days: schedule }))
+  const company = await json<Business>(
+    await request({ path: '/businesses', cookie: owner, data: { name } }),
+    201,
+  )
+
+  const room = await json<Room>(
+    await request({ path: '/rooms', cookie: owner, data: { name: 'Зал', days: schedule } }),
+  )
+
   const path = '/book/' + company.id
   const calendar = '/calendar/' + company.id + '?date=' + monday
   const slot = { room: room.id, date: monday, start: 18, end: 20, price: 100_000 }
@@ -66,7 +80,7 @@ async function setup(name = 'Ипанема') {
 }
 
 async function mine(cookie: string) {
-  return json<Booking[]>(await request('/mine', cookie))
+  return json<Booking[]>(await request({ path: '/mine', cookie }))
 }
 
 async function outgoing(booking: string) {

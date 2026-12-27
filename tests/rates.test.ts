@@ -28,7 +28,7 @@ it('сверяет все интервалы суток с независимы�
 
       const expected = Math.floor((total * (end - start >= 6 ? 85 : 100) + 100) / 200)
 
-      expect(quote(plan, start, end)).toBe(expected)
+      expect(quote({ day: plan, start, end })).toBe(expected)
     }
   }
 })
@@ -37,11 +37,11 @@ it('поддерживает 48 ставок и округляет один ра
   const bands = Array.from({ length: 48 }, (_, index) => ({ end: index + 1, rate: 101 }))
   const grid = day.parse({ ...plan, bands, discount: 0 })
 
-  expect(quote(grid, 0, 48)).toBe(2424)
-  expect(quote(grid, 47, 48)).toBe(51)
-  expect(quote(grid, 14, 14)).toBeNull()
-  expect(quote(grid, 0, 49)).toBeNull()
-  expect(quote(null, 0, 1)).toBeNull()
+  expect(quote({ day: grid, start: 0, end: 48 })).toBe(2424)
+  expect(quote({ day: grid, start: 47, end: 48 })).toBe(51)
+  expect(quote({ day: grid, start: 14, end: 14 })).toBeNull()
+  expect(quote({ day: grid, start: 0, end: 49 })).toBeNull()
+  expect(quote({ day: null, start: 0, end: 1 })).toBeNull()
 })
 
 it('читает прежние настройки с границей при открытии или закрытии', () => {
@@ -51,6 +51,6 @@ it('читает прежние настройки с границей при о
     days: [{ ...legacy, split: 18 }, { ...legacy, split: 44 }, null, null, null, null, null],
   })
 
-  expect(quote(room.days[0], 18, 20)).toBe(120000)
-  expect(quote(room.days[1], 18, 20)).toBe(80000)
+  expect(quote({ day: room.days[0], start: 18, end: 20 })).toBe(120000)
+  expect(quote({ day: room.days[1], start: 18, end: 20 })).toBe(80000)
 })

@@ -93,7 +93,7 @@ export async function change(id: string, actor: UserCancellation | ExternalChang
     )
 
     if (!external && saved) {
-      await emit(tx, item.business, 'cancelled', saved)
+      await emit({ tx, business: item.business, event: 'cancelled', booking: saved })
     }
 
     return { status }

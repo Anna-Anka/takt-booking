@@ -34,7 +34,15 @@ bookingRoutes.post('/book/:business', async (c) => {
     .extend({ move: z.object({ id, version: z.number().int() }).optional() })
     .parse(await c.req.json())
 
-  return c.json(await reserve(id.parse(c.req.param('business')), current, data, data.move), 201)
+  return c.json(
+    await reserve({
+      business: id.parse(c.req.param('business')),
+      user: current,
+      details: data,
+      move: data.move,
+    }),
+    201,
+  )
 })
 
 bookingRoutes.post('/cancel/:id', async (c) =>

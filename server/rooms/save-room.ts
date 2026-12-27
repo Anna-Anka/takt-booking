@@ -5,7 +5,13 @@ import { instant, schedule, time } from '@shared/time'
 import { quote } from '@shared/pricing'
 import { type Room, type Booking } from '@shared/model'
 
-export async function saveRoom(business: string, room: Omit<Room, 'id'>, id?: string) {
+type SaveRoomInput = {
+  business: string
+  room: Omit<Room, 'id'>
+  id?: string
+}
+
+export async function saveRoom({ business, room, id }: SaveRoomInput) {
   return db.transaction(async (tx) => {
     const data = JSON.stringify(room.days)
 
@@ -40,7 +46,7 @@ export async function saveRoom(business: string, room: Omit<Room, 'id'>, id?: st
     for (const item of active) {
       if (
         instant(item.date, item.end) > Date.now() &&
-        !quote(schedule({ ...room, id }, item.date), item.start, item.end)
+        !quote({ day: schedule({ ...room, id }, item.date), start: item.start, end: item.end })
       ) {
         fail('За пределами расписания останется бронь ' + item.date + ' в ' + time(item.start))
       }

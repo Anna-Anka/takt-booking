@@ -1,8 +1,8 @@
-import { SelectField } from '@/ui/select-field'
-import { InputField } from '@/ui/input-field'
+import { TimeField } from '../time-field'
+import { HourlyRate } from '../hourly-rate'
 import { type Day } from '@shared/model'
 import { time } from '@shared/time'
-import { KOPECKS_PER_RUBLE, SLOTS_PER_DAY } from '@shared/units'
+import { SLOTS_PER_DAY } from '@shared/units'
 
 type Band = Day['bands'][number]
 type Props = {
@@ -16,41 +16,31 @@ type Props = {
 export function RateBand({ day, index, change, split, remove }: Props) {
   const { bands, open } = day
   const band = bands[index]
-  const slots = Array.from({ length: SLOTS_PER_DAY + 1 }, (_, i) => i)
   const start = bands[index - 1]?.end ?? open
   const limit = bands[index + 1]?.end ?? SLOTS_PER_DAY + 1
+
+  function changeEnd(end: number) {
+    change(index, { end })
+  }
+
+  function changeRate(rate: number) {
+    change(index, { rate })
+  }
 
   return (
     <fieldset>
       <legend>С {time(start)}</legend>
       <div className="row">
-        <SelectField
+        <TimeField
           label={index === bands.length - 1 ? 'Закрытие' : 'До'}
           value={band.end}
-          onChange={(end) => change(index, { end })}
-        >
-          {slots
-            .filter((value) => value > start && value < limit)
-            .map((value) => (
-              <option
-                key={value}
-                value={value}
-              >
-                {time(value)}
-              </option>
-            ))}
-        </SelectField>
-        <InputField
-          label="₽/час"
-          type="number"
-          min={1}
-          max={100000}
-          step={0.01}
-          required
-          value={band.rate / KOPECKS_PER_RUBLE || ''}
-          onChange={(event) =>
-            change(index, { rate: Math.round(Number(event.target.value) * KOPECKS_PER_RUBLE) })
-          }
+          min={start + 1}
+          max={limit - 1}
+          onChange={changeEnd}
+        />
+        <HourlyRate
+          rate={band.rate}
+          onChange={changeRate}
         />
       </div>
       <div className="row">

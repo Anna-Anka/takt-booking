@@ -3,7 +3,7 @@ import { type Room, type Booking } from '@shared/model'
 import { time, today } from '@shared/time'
 import { DAY_MS } from '@shared/units'
 import type { Panel } from '../use-calendar'
-import { Cell } from '../cell'
+import { RoomRow } from '../room-row'
 import s from './board.module.css'
 
 type Props = {
@@ -17,7 +17,11 @@ type Props = {
 }
 
 export function Board({ rooms, bookings, date, admin, move, show, setDate }: Props) {
-  const { occupied, slots, ended } = buildGrid(rooms, bookings, date, move)
+  const { occupied, slots, ended } = buildGrid({ rooms, bookings, date, move })
+
+  function tomorrow() {
+    setDate(today(Date.now() + DAY_MS))
+  }
 
   return (
     <>
@@ -26,18 +30,19 @@ export function Board({ rooms, bookings, date, admin, move, show, setDate }: Pro
           На эту дату время уже прошло.{' '}
           <button
             className="quiet"
-            onClick={() => setDate(today(Date.now() + DAY_MS))}
+            onClick={tomorrow}
           >
             Перейти на завтра
           </button>
         </p>
       ) : (
         <p>
-          Выберите начало брони в свободной ячейке. Длительность и итоговая цена — на следующем
-          шаге.
+          {slots.length
+            ? 'Выберите начало брони в свободной ячейке. Длительность и итоговая цена — на следующем шаге.'
+            : 'В этот день все залы закрыты.'}
         </p>
       )}
-      {!slots.length && <p>В этот день все залы закрыты.</p>}
+
       <div className={s.board}>
         <div
           className={s.grid}
@@ -51,35 +56,16 @@ export function Board({ rooms, bookings, date, admin, move, show, setDate }: Pro
           ))}
           {!slots.length && <span />}
           {rooms.map((room) => (
-            <div
+            <RoomRow
               key={room.id}
-              className={s.line}
-            >
-              <div className={s.head}>
-                {room.name}
-                {admin && (
-                  <button
-                    className="quiet"
-                    onClick={() => show({ type: 'editor', room })}
-                  >
-                    Настроить
-                  </button>
-                )}
-              </div>
-              {slots.map((start) => (
-                <Cell
-                  key={start}
-                  start={start}
-                  room={room}
-                  date={date}
-                  item={occupied.get(room.id)?.get(start)}
-                  moving={!!move}
-                  admin={admin}
-                  show={show}
-                />
-              ))}
-              {!slots.length && <span>Выходной</span>}
-            </div>
+              room={room}
+              slots={slots}
+              occupied={occupied.get(room.id)}
+              date={date}
+              moving={!!move}
+              admin={admin}
+              show={show}
+            />
           ))}
         </div>
       </div>

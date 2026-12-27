@@ -12,7 +12,7 @@ type Props = {
 export function PriceSummary({ day, start, end, price }: Props) {
   return (
     <>
-      {portions(day, start, end).map((part) => (
+      {portions({ day, start, end }).map((part) => (
         <p key={part.start}>
           {time(part.start)}–{time(part.end)} · {rub(part.rate)}/ч
         </p>

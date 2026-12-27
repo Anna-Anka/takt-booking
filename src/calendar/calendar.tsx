@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { CalendarNotices } from './calendar-notices'
 import { Board } from './board'
 import { DatePicker } from './date-picker'
 import { CalendarPanel } from './panel'
@@ -22,6 +22,10 @@ export function Calendar({ business, admin }: CalendarProps) {
     done,
   } = useCalendar({ business, admin })
 
+  function addRoom() {
+    show({ type: 'editor' })
+  }
+
   if (error) {
     return <p role="alert">{error.message}</p>
   }
@@ -36,36 +40,20 @@ export function Calendar({ business, admin }: CalendarProps) {
         name={org.name}
         business={business}
         admin={admin}
-        add={() => show({ type: 'editor' })}
+        add={addRoom}
       />
       <DatePicker
         date={date}
         setDate={changeDate}
       />
 
-      {move && (
-        <article>
-          Выберите новую дату и время для +{move.phone}{' '}
-          <button
-            className="quiet"
-            onClick={cancelMove}
-          >
-            Не переносить
-          </button>
-        </article>
-      )}
-
-      {notice && (
-        <article role="status">
-          {notice} {!admin && <Link to="/mine">Мои брони →</Link>}
-        </article>
-      )}
-
-      {!rooms.length && (
-        <article>
-          {admin ? 'Добавьте первый зал и настройте его расписание.' : 'В студии пока нет залов.'}
-        </article>
-      )}
+      <CalendarNotices
+        move={move}
+        notice={notice}
+        admin={admin}
+        empty={!rooms.length}
+        cancelMove={cancelMove}
+      />
 
       {!!rooms.length && (
         <Board

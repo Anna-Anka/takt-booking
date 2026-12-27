@@ -1,3 +1,4 @@
+import { WeekPicker } from '../week-picker'
 import { InputField } from '@/ui/input-field'
 import type { SubmitEvent } from 'react'
 import type { Room } from '@shared/model'
@@ -14,6 +15,8 @@ type Props = {
 export function Editor({ room, close }: Props) {
   const { days, day, index, select, update, apply, toggle, invalid } = useSchedule(room)
   const action = useAction(close)
+
+  const hasWorkingDays = days.some(Boolean)
 
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,28 +37,12 @@ export function Editor({ room, close }: Props) {
         maxLength={70}
       />
 
-      <div className="row">
-        {week.map((name, i) => (
-          <button
-            type="button"
-            className={index === i ? '' : 'quiet'}
-            aria-pressed={index === i}
-            key={name}
-            onClick={() => select(i)}
-          >
-            {days[i] ? name : <s>{name}</s>}
-          </button>
-        ))}
-      </div>
-
-      <label className="row">
-        <input
-          type="checkbox"
-          checked={!!day}
-          onChange={toggle}
-        />
-        Рабочий день · {week[index]}
-      </label>
+      <WeekPicker
+        days={days}
+        index={index}
+        select={select}
+        toggle={toggle}
+      />
 
       {day && (
         <>
@@ -78,10 +65,10 @@ export function Editor({ room, close }: Props) {
       )}
 
       {invalid !== -1 && <p role="alert">{week[invalid]} · Проверьте часы, ставки и скидку</p>}
-      {!days.some(Boolean) && <p role="alert">Выберите хотя бы один рабочий день</p>}
+      {!hasWorkingDays && <p role="alert">Выберите хотя бы один рабочий день</p>}
       {action.error && <p role="alert">{action.error.message}</p>}
 
-      <button disabled={action.isPending || invalid !== -1 || !days.some(Boolean)}>
+      <button disabled={action.isPending || invalid !== -1 || !hasWorkingDays}>
         Сохранить зал
       </button>
     </form>

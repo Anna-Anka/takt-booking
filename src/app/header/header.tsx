@@ -7,6 +7,10 @@ export function Header() {
   const publicId = useMatch('/b/:id')?.params.id
   const logout = useAction(() => location.reload())
 
+  function signOut() {
+    logout.mutate({ path: '/logout' })
+  }
+
   return (
     <header className={s.header}>
       <nav className={s.nav}>
@@ -23,7 +27,7 @@ export function Header() {
           <button
             className="quiet"
             title={'+' + data.phone}
-            onClick={() => logout.mutate({ path: '/logout' })}
+            onClick={signOut}
           >
             Выйти
           </button>

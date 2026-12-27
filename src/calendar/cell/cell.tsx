@@ -16,9 +16,19 @@ type Props = {
 }
 
 export function Cell({ date, room, start, item, admin, moving, show }: Props) {
+  function openReservation() {
+    show({ type: 'reserve', room: room.id, start })
+  }
+
   if (item) {
     if (item.start !== start) {
       return null
+    }
+
+    const booking = item
+
+    function openDetails() {
+      show({ type: 'details', item: booking })
     }
 
     return (
@@ -26,12 +36,12 @@ export function Cell({ date, room, start, item, admin, moving, show }: Props) {
         item={item}
         admin={admin}
         moving={moving}
-        onOpen={() => show({ type: 'details', item })}
+        onOpen={openDetails}
       />
     )
   }
 
-  const price = quote(schedule(room, date), start, start + 1)
+  const price = quote({ day: schedule(room, date), start, end: start + 1 })
   const hasStarted = instant(date, start) <= Date.now()
 
   if (price === null || hasStarted) {
@@ -44,7 +54,7 @@ export function Cell({ date, room, start, item, admin, moving, show }: Props) {
     <button
       className={s.slot}
       aria-label={room.name + ' ' + time(start) + ' ' + formatted}
-      onClick={() => show({ type: 'reserve', room: room.id, start })}
+      onClick={openReservation}
     >
       {time(start)}
       <br />

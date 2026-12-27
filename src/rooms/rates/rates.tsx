@@ -1,10 +1,6 @@
-import { SelectField } from '@/ui/select-field'
+import { TimeField } from '../time-field'
 import { RateBand } from '../rate-band'
-import { SLOTS_PER_DAY } from '@shared/units'
-import { time } from '@shared/time'
 import { type Day } from '@shared/model'
-
-const slots = Array.from({ length: SLOTS_PER_DAY + 1 }, (_, index) => index)
 
 type Band = Day['bands'][number]
 
@@ -16,8 +12,13 @@ type Props = {
 export function Rates({ day, update }: Props) {
   const { bands, open, close } = day
 
+  function changeOpening(open: number) {
+    update({ ...day, open })
+  }
+
   function change(index: number, patch: Partial<Band>) {
     const next = bands.map((band, i) => (i === index ? { ...band, ...patch } : band))
+
     update({ ...day, bands: next, close: next.at(-1)!.end })
   }
 
@@ -26,6 +27,7 @@ export function Rates({ day, update }: Props) {
     const band = bands[index]
     const next = bands.slice()
     next.splice(index, 0, { ...band, end: Math.floor((start + band.end) / 2) })
+
     update({ ...day, bands: next })
   }
 
@@ -41,22 +43,13 @@ export function Rates({ day, update }: Props) {
 
   return (
     <>
-      <SelectField
+      <TimeField
         label="Открытие"
         value={open}
-        onChange={(value) => update({ ...day, open: value })}
-      >
-        {slots
-          .filter((value) => value < bands[0].end)
-          .map((value) => (
-            <option
-              key={value}
-              value={value}
-            >
-              {time(value)}
-            </option>
-          ))}
-      </SelectField>
+        min={0}
+        max={bands[0].end - 1}
+        onChange={changeOpening}
+      />
 
       {bands.map((_, index) => (
         <RateBand

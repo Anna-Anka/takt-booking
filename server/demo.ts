@@ -50,13 +50,17 @@ if (business) {
     for (const start of [18 + index * 3, 36 + index]) {
       const end = start + 2
 
-      await reserve(business.id, owner, {
-        room: room.id,
-        date,
-        start,
-        end,
-        price: quote(day, start, end)!,
-        phone: client,
+      await reserve({
+        business: business.id,
+        user: owner,
+        details: {
+          room: room.id,
+          date,
+          start,
+          end,
+          price: quote({ day, start, end })!,
+          phone: client,
+        },
       })
     }
   }

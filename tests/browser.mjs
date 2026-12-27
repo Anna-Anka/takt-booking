@@ -35,6 +35,8 @@ async function createStudio() {
   await admin.getByLabel('₽/час').first().fill('800')
   await admin.getByText('Разделить интервал').last().click()
   await admin.getByText('Удалить ставку').last().click()
+  await admin.getByLabel('От скольких часов').fill('2.5')
+  await admin.getByLabel('Скидка на всю бронь').fill('10')
   await click(admin, 'Применить ко всем рабочим дням')
   await click(admin, 'Сохранить зал')
   await admin.getByText('Настроить').waitFor()
@@ -44,6 +46,10 @@ async function createStudio() {
     await admin.getByLabel('₽/час').evaluateAll((fields) => fields.map((f) => f.value)),
     ['800', '1000', '1500'],
   )
+  await click(admin, 'Ср')
+  assert.equal(await admin.getByLabel('От скольких часов').inputValue(), '2.5')
+  assert.equal(await admin.getByLabel('Скидка на всю бронь').inputValue(), '10')
+
   await click(admin, 'Закрыть')
   const link = await admin.locator('a[target]').getAttribute('href')
 
@@ -54,8 +60,11 @@ async function book(link) {
   await client.goto(app + link)
   await click(client, 'Вперёд')
   await client.getByRole('button', { name: /Лофт 16:30/ }).click()
+  await client.getByLabel('Окончание').selectOption('37')
+  await client.getByText(/Итого 2\s150/).waitFor()
+
   await client.getByLabel('Окончание').selectOption('38')
-  await client.getByText(/Итого 2\s900/).waitFor()
+  await client.getByText(/Итого 2\s610/).waitFor()
   await login(client)
   await click(client, 'Забронировать')
   await client.getByText('Бронь создана').waitFor()

@@ -25,7 +25,8 @@ export function EndTime({ day, start, end, options, choose }: Props) {
           key={value}
           value={value}
         >
-          {time(value)} · {(value - start) / SLOTS_PER_HOUR} ч · {rub(quote(day, start, value)!)}
+          {time(value)} · {(value - start) / SLOTS_PER_HOUR} ч ·{' '}
+          {rub(quote({ day, start, end: value })!)}
         </option>
       ))}
     </SelectField>

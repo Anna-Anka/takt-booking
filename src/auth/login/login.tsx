@@ -11,8 +11,12 @@ export function Login() {
   const { register, handleSubmit } = useForm<LoginFields>()
   const login = useAction()
 
+  function submit(data: LoginFields) {
+    login.mutate({ path: '/login', data })
+  }
+
   return (
-    <form onSubmit={handleSubmit((data) => login.mutate({ path: '/login', data }))}>
+    <form onSubmit={handleSubmit(submit)}>
       <h2>Вход по телефону</h2>
       <InputField
         label="Телефон"

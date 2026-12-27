@@ -22,7 +22,14 @@ function occupiedSlots(bookings: Booking[], move?: Booking) {
   return byRoom
 }
 
-export function buildGrid(rooms: Room[], bookings: Booking[], date: string, move?: Booking) {
+type GridInput = {
+  rooms: Room[]
+  bookings: Booking[]
+  date: string
+  move?: Booking
+}
+
+export function buildGrid({ rooms, bookings, date, move }: GridInput) {
   const occupied = occupiedSlots(bookings, move)
 
   const days = rooms.map((room) => schedule(room, date))

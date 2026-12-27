@@ -11,7 +11,7 @@ roomRoutes.post('/rooms', async (c) => {
   const company = await admin(c)
   const data = roomInput.extend({ id: id.optional() }).parse(await c.req.json())
 
-  return c.json(await saveRoom(company.id, data, data.id))
+  return c.json(await saveRoom({ business: company.id, room: data, id: data.id }))
 })
 
 roomRoutes.get('/calendar/:id', async (c) => {

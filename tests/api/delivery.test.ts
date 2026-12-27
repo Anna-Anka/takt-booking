@@ -10,7 +10,7 @@ import { app } from '@server/app'
 
 it('отправляет HTTP повторно после 500, получатель подтверждает один раз и отменяет через webhook', async () => {
   const { owner, path, slot, company } = await setup()
-  const booking = await json<Booking>(await request(path, owner, slot), 201)
+  const booking = await json<Booking>(await request({ path, cookie: owner, data: slot }), 201)
   const attempts: string[] = []
   const accepted = new Set<string>()
   const api = serve({ fetch: app.fetch, port: 0, hostname: '127.0.0.1' })

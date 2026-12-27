@@ -13,7 +13,7 @@ it('отклоняет закрытый день, выход за границы
     { end: 18 },
     { end: 17 },
   ]) {
-    expect((await request(path, owner, { ...slot, ...change })).status).toBe(409)
+    expect((await request({ path, cookie: owner, data: { ...slot, ...change } })).status).toBe(409)
   }
 
   expect(await mine(owner)).toEqual([])
@@ -22,16 +22,21 @@ it('отклоняет закрытый день, выход за границы
 it('из двух одновременных запросов принимает один, разрешает соседнюю бронь и повторное занятие после отмены', async () => {
   const { owner, slot, path, calendar } = await setup()
   const customer = await login()
-  const results = await Promise.all([request(path, owner, slot), request(path, customer, slot)])
+  const results = await Promise.all([
+    request({ path, cookie: owner, data: slot }),
+    request({ path, cookie: customer, data: slot }),
+  ])
 
   expect(results.map((response) => response.status).sort()).toEqual([201, 409])
 
   const { bookings } = await json<{ bookings: Booking[] }>(
-    await request(calendar + '&admin=1', owner),
+    await request({ path: calendar + '&admin=1', cookie: owner }),
   )
 
   expect(bookings).toHaveLength(1)
-  await json(await request(path, customer, { ...slot, start: 20, end: 22 }), 201)
-  await json(await request('/cancel/' + bookings[0].id, owner, { version: 1 }))
-  await json(await request(path, customer, slot), 201)
+  await json(await request({ path, cookie: customer, data: { ...slot, start: 20, end: 22 } }), 201)
+  await json(
+    await request({ path: '/cancel/' + bookings[0].id, cookie: owner, data: { version: 1 } }),
+  )
+  await json(await request({ path, cookie: customer, data: slot }), 201)
 })

@@ -9,6 +9,10 @@ type Props = {
 }
 
 export function DatePicker({ date, setDate }: Props) {
+  function goToToday() {
+    setDate(today())
+  }
+
   function shift(delta: number) {
     setDate(today(instant(date, 0) + delta * DAY_MS))
   }
@@ -50,7 +54,7 @@ export function DatePicker({ date, setDate }: Props) {
         </button>
         <button
           className="quiet"
-          onClick={() => setDate(today())}
+          onClick={goToToday}
         >
           Сегодня
         </button>

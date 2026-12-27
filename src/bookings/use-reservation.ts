@@ -38,7 +38,7 @@ export function useReservation({
     move ? start + move.end - move.start : Math.min(limit, start + SLOTS_PER_HOUR),
   )
 
-  const price = quote(day, start, end)
+  const price = quote({ day, start, end })
   const [review, setReview] = useState(price)
   const changed = review !== price
 
@@ -70,7 +70,7 @@ export function useReservation({
 
   function choose(value: number) {
     setEnd(value)
-    setReview(quote(day, start, value))
+    setReview(quote({ day, start, end: value }))
     action.reset()
   }
 

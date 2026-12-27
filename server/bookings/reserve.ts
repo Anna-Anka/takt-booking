@@ -17,7 +17,14 @@ type Move = {
   version: number
 }
 
-async function moveBooking(tx: Connection, business: string, details: Reservation, move: Move) {
+type MoveCommand = {
+  tx: Connection
+  business: string
+  details: Reservation
+  move: Move
+}
+
+async function moveBooking({ tx, business, details, move }: MoveCommand) {
   const { room, date, start, end, price } = details
   const prev = await one<Booking>(
     tx,
@@ -68,7 +75,14 @@ async function moveBooking(tx: Connection, business: string, details: Reservatio
   )
 }
 
-export async function reserve(business: string, user: string, details: Reservation, move?: Move) {
+type ReservationCommand = {
+  business: string
+  user: string
+  details: Reservation
+  move?: Move
+}
+
+export async function reserve({ business, user, details, move }: ReservationCommand) {
   return db.transaction(async (tx) => {
     const { room, date, start, end, price } = details
     const hall = await one<OwnedRoom>(
@@ -95,7 +109,7 @@ export async function reserve(business: string, user: string, details: Reservati
       fail('Выберите будущее время')
     }
 
-    const total = quote(schedule({ ...hall, ...roomInput.parse(hall) }, date), start, end)
+    const total = quote({ day: schedule({ ...hall, ...roomInput.parse(hall) }, date), start, end })
 
     if (!total) {
       fail('Зал закрыт в это время')
@@ -108,7 +122,7 @@ export async function reserve(business: string, user: string, details: Reservati
     let result
 
     if (move) {
-      result = await moveBooking(tx, business, details, move)
+      result = await moveBooking({ tx, business, details, move })
     } else {
       result = await one<Booking>(
         tx,
@@ -124,7 +138,7 @@ export async function reserve(business: string, user: string, details: Reservati
       fail('Не удалось сохранить')
     }
 
-    await emit(tx, business, move ? 'updated' : 'created', result)
+    await emit({ tx, business, event: move ? 'updated' : 'created', booking: result })
 
     return result
   })
