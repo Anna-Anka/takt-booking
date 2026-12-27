@@ -2,11 +2,11 @@
   "name": "booking",
   "version": "1.0.0",
   "scripts": {
-    "test": "DATABASE_URL=postgres://booking:booking@127.0.0.1:55432/booking_test vitest run --dir tests",
+    "test": "DATABASE_URL=postgres://booking:booking@127.0.0.1:55432/booking_test vitest run --dir tests --no-file-parallelism",
     "db": "tsx server/local.ts",
     "build": "tsc && vite build",
     "start": "tsx server/start.ts",
-    "check": "eslint src server shared tests && stylelint 'src/**/*.css' && prettier --check . && npm test && npm run build",
+    "check": "node --check tests/browser.mjs && node --check tests/support/large-calendar.mjs && eslint src server shared tests && stylelint 'src/**/*.css' && prettier --check . && npm test && npm run build",
     "browser": "node tests/browser.mjs",
     "demo": "tsx server/demo.ts"
   },

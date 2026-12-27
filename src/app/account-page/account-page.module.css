@@ -1,0 +1,18 @@
+.welcome {
+  max-width: 490px;
+  padding: 40px;
+  margin: 5vh auto;
+  background-color: var(--paper);
+  border-radius: 22px;
+  border: 1px solid var(--line);
+}
+
+.welcome form {
+  margin-top: 26px;
+}
+
+@media (width <= 600px) {
+  .welcome {
+    padding: 20px;
+  }
+}

@@ -1,0 +1,29 @@
+.slot,
+.busy,
+.closed {
+  min-height: 72px;
+  border-radius: 9px;
+  padding: 4px;
+  color: var(--available-text);
+  background-color: var(--available);
+  line-height: 1.6;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot:hover {
+  background-color: var(--available-hover);
+}
+
+.busy {
+  color: var(--occupied-text);
+  background-color: var(--occupied);
+  overflow-wrap: anywhere;
+  text-align: left;
+  padding-left: 9px;
+  max-width: 100%;
+}
+
+.closed {
+  background-color: var(--unavailable);
+}

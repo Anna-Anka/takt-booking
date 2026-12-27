@@ -1,6 +1,8 @@
-import { today, instant, quote, type Room, type Business } from '../shared/model'
+import { today, instant } from '../shared/time'
+import { quote } from '../shared/pricing'
+import { type Room, type Business } from '../shared/model'
 import { db, migrate, one, sql, pool } from './db'
-import { reserve } from './service'
+import { reserve } from './bookings/reserve'
 
 await migrate()
 const owner = '79000000001'
@@ -8,10 +10,16 @@ const client = '79000000002'
 const date = today(instant(today(), 0) + 86400000)
 const business = await one<Business>(
   db,
-  sql`insert into businesses(name,owner) values('Ипанема',${owner}) on conflict(owner) do nothing returning id,name`,
+  sql`
+    insert into businesses(name, owner)
+    values('Ипанема', ${owner}) on conflict(owner) do nothing
+    returning id, name
+  `,
 )
+
 if (business) {
   const names = ['Атриум', 'Веранда', 'Зеркальный', 'Лофт', 'Мансарда', 'Паркет']
+
   for (const [index, name] of names.entries()) {
     const day = {
       open: 18,
@@ -25,13 +33,21 @@ if (business) {
       threshold: 4,
       discount: 10,
     }
+
     const room = await one<Room>(
       db,
-      sql`insert into rooms(name,business,days) values(${name},${business.id},${JSON.stringify(Array(7).fill(day))}::jsonb) returning *`,
+      sql`
+        insert into rooms(name, business, days)
+        values(${name}, ${business.id}, ${JSON.stringify(Array(7).fill(day))}::jsonb)
+        returning *
+      `,
     )
+
     if (!room) throw Error('Не создан зал')
+
     for (const start of [18 + index * 3, 36 + index]) {
       const end = start + 2
+
       await reserve(business.id, owner, {
         room: room.id,
         date,
@@ -42,6 +58,8 @@ if (business) {
       })
     }
   }
+
   console.log('Клиентская страница http://127.0.0.1:3100/b/' + business.id)
 } else console.log('У администратора уже есть студия. Данные сохранены без изменений.')
+
 await pool.end()

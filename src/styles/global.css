@@ -1,0 +1,55 @@
+@import url('./variables.css');
+@import url('./reset.css');
+@import url('./typography.css');
+@import url('./forms.css');
+
+nav,
+main {
+  width: min(94%, 1500px);
+  margin: auto;
+}
+
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+main {
+  padding: 42px 0;
+}
+
+article,
+dialog {
+  background-color: var(--paper);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: inherit;
+}
+
+article {
+  margin: 14px 0;
+  max-width: 680px;
+}
+
+article .row {
+  margin-top: 16px;
+}
+
+@media (width <= 600px) {
+  main {
+    padding: 24px 0;
+  }
+
+  .row {
+    gap: 7px;
+  }
+
+  article,
+  dialog {
+    padding: 16px;
+  }
+}

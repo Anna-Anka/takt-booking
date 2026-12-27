@@ -1,0 +1,19 @@
+:root {
+  --green: #126353;
+  --muted: #526963;
+  --line: #dbe2dc;
+  --paper: #fff;
+  --radius: 14px;
+  --text: #152e2b;
+  --page: #f5f6f2;
+  --focus: #d78338;
+  --backdrop: rgb(10 35 33 / 40%);
+  --danger: #9e3327;
+  --brand: #183a36;
+  --available-text: #165649;
+  --available: #dcf4e6;
+  --available-hover: #b3edce;
+  --occupied-text: #4d397f;
+  --occupied: #e9e3fc;
+  --unavailable: #f2f4f3;
+}

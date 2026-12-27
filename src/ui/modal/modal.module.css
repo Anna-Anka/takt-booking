@@ -1,0 +1,15 @@
+.close {
+  float: right;
+  font-size: 20px;
+  padding: 4px 12px;
+}
+
+.modal {
+  width: min(94vw, 540px);
+  max-width: 96vw;
+  max-height: 92dvh;
+}
+
+.modal::backdrop {
+  background-color: var(--backdrop);
+}

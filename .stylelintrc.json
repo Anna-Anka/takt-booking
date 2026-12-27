@@ -1,4 +1,9 @@
 {
   "extends": "stylelint-config-standard",
-  "rules": { "selector-class-pattern": null, "declaration-no-important": true }
+  "rules": {
+    "selector-class-pattern": null,
+    "declaration-no-important": true,
+    "color-no-hex": true
+  },
+  "overrides": [{ "files": ["**/variables.css"], "rules": { "color-no-hex": null } }]
 }
