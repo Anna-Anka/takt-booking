@@ -1,7 +1,12 @@
 import s from './modal.module.css'
 import { useEffect, useRef, type ReactNode } from 'react'
 
-export default function Modal({ close, children }: { close: () => void; children: ReactNode }) {
+type Props = {
+  close: () => void
+  children: ReactNode
+}
+
+export function Modal({ close, children }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     ref.current?.showModal()

@@ -1,11 +1,11 @@
 import { Link } from 'react-router-dom'
-import Board from './board/board'
-import DatePicker from './date-picker/date-picker'
-import CalendarPanel from './panel/panel'
-import Toolbar from './toolbar/toolbar'
+import { Board } from './board/board'
+import { DatePicker } from './date-picker/date-picker'
+import { CalendarPanel } from './panel/panel'
+import { Toolbar } from './toolbar/toolbar'
 import { useCalendar, type CalendarProps } from './use-calendar'
 
-export default function Calendar({ business, admin }: CalendarProps) {
+export function Calendar({ business, admin }: CalendarProps) {
   const {
     org,
     error,
@@ -22,8 +22,13 @@ export default function Calendar({ business, admin }: CalendarProps) {
     done,
   } = useCalendar({ business, admin })
 
-  if (error) return <p role="alert">{error.message}</p>
-  if (!org) return <p>Загрузка…</p>
+  if (error) {
+    return <p role="alert">{error.message}</p>
+  }
+
+  if (!org) {
+    return <p>Загрузка…</p>
+  }
 
   return (
     <>

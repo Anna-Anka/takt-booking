@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { randomUUID } from 'node:crypto'
-import { sign } from '../../server/events'
-import type { Booking } from '../../shared/model'
+import { sign } from '@server/events'
+import type { Booking } from '@shared/model'
 import { request, json, setup, mine, outgoing } from '../support/api'
 
 it('проверяет подпись и компанию, принимает подтверждение и отмену один раз без исходящего эха', async () => {

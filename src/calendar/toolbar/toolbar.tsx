@@ -1,9 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
-type Props = { name?: string; business: string; admin: boolean; add: () => void }
+type Props = {
+  name?: string
+  business: string
+  admin: boolean
+  add: () => void
+}
 
-export default function Toolbar({ name, business, admin, add }: Props) {
+export function Toolbar({ name, business, admin, add }: Props) {
   const [copied, copy] = useState(false)
   const link = '/b/' + business
 
@@ -18,7 +23,6 @@ export default function Toolbar({ name, business, admin, add }: Props) {
 
   return (
     <>
-      {' '}
       <small>{admin ? 'Управление студией' : 'Аренда залов'}</small>
       <div className="row">
         <h1>{name ?? 'Загрузка…'}</h1>

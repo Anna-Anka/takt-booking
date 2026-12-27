@@ -1,10 +1,12 @@
 import { useParams } from 'react-router-dom'
-import Calendar from '../calendar'
+import { Calendar } from '../calendar'
 
-export default function PublicCalendar() {
+export function PublicCalendar() {
   const { id } = useParams()
 
-  if (!id) return null
+  if (!id) {
+    return null
+  }
 
   return (
     <Calendar

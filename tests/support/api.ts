@@ -1,8 +1,8 @@
 import { randomInt } from 'node:crypto'
 import { beforeAll, expect } from 'vitest'
-import app from '../../server/app'
-import { db, migrate, rows, sql } from '../../server/db'
-import type { Booking, Business, Room } from '../../shared/model'
+import { app } from '@server/app'
+import { db, migrate, rows, sql } from '@server/db'
+import type { Booking, Business, Room } from '@shared/model'
 
 beforeAll(async () => {
   await migrate()
@@ -47,7 +47,9 @@ async function login(phone = number()) {
   await json(response)
   const cookie = response.headers.get('set-cookie')?.split(';')[0]
 
-  if (!cookie) throw new Error('В ответе нет сессии')
+  if (!cookie) {
+    throw new Error('В ответе нет сессии')
+  }
 
   return cookie
 }

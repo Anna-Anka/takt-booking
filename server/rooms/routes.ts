@@ -1,12 +1,5 @@
 import { Hono } from 'hono'
-import {
-  roomInput,
-  id,
-  dateSchema,
-  type Business,
-  type Booking,
-  type Room,
-} from '../../shared/model'
+import { roomInput, id, dateSchema, type Business, type Booking, type Room } from '@shared/model'
 import { db, one, rows, sql } from '../db'
 import { admin } from '../account'
 import { fail } from '../errors'
@@ -26,11 +19,15 @@ roomRoutes.get('/calendar/:id', async (c) => {
   const date = dateSchema.parse(c.req.query('date'))
   const org = await one<Business>(db, sql`select id,name from businesses where id=${key}`)
 
-  if (!org) fail('Компания не найдена', 404)
+  if (!org) {
+    fail('Компания не найдена', 404)
+  }
 
   const owner = c.req.query('admin') === '1'
 
-  if (owner && (await admin(c)).id !== key) fail('Нет доступа', 403)
+  if (owner && (await admin(c)).id !== key) {
+    fail('Нет доступа', 403)
+  }
 
   const rooms = await rows<Room>(
     db,

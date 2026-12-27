@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Booking } from '../../shared/model'
+import type { Booking } from '@shared/model'
 import { number, request, json, login, setup, mine } from '../support/api'
 
 it('защищает чужие данные и показывает клиенту бронь по телефону до регистрации в двух компаниях', async () => {

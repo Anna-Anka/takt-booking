@@ -1,7 +1,7 @@
 import { Hono, type Context } from 'hono'
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie'
 import { z } from 'zod'
-import { phone, title, type Business } from '../shared/model'
+import { phone, title, type Business } from '@shared/model'
 import { db, one, sql } from './db'
 import { fail } from './errors'
 
@@ -12,7 +12,9 @@ export const accountRoutes = new Hono()
 async function session(c: Context) {
   const token = getCookie(c, 'session')
 
-  if (!token) return
+  if (!token) {
+    return
+  }
 
   return (
     await one<{ phone: string }>(

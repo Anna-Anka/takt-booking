@@ -1,9 +1,9 @@
 import { buildGrid } from './grid'
-import { type Room, type Booking } from '../../../shared/model'
-import { time, today } from '../../../shared/time'
-import { DAY_MS } from '../../../shared/units'
+import { type Room, type Booking } from '@shared/model'
+import { time, today } from '@shared/time'
+import { DAY_MS } from '@shared/units'
 import type { Panel } from '../use-calendar'
-import Cell from '../cell/cell'
+import { Cell } from '../cell/cell'
 import s from './board.module.css'
 
 type Props = {
@@ -16,7 +16,7 @@ type Props = {
   setDate: (value: string) => void
 }
 
-export default function Board({ rooms, bookings, date, admin, move, show, setDate }: Props) {
+export function Board({ rooms, bookings, date, admin, move, show, setDate }: Props) {
   const { occupied, slots, ended } = buildGrid(rooms, bookings, date, move)
 
   return (

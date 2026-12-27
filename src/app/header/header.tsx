@@ -1,8 +1,8 @@
 import { NavLink, useMatch } from 'react-router-dom'
-import { useAccount, useAction } from '../../api'
+import { useAccount, useAction } from '@/api'
 import s from './header.module.css'
 
-export default function Header() {
+export function Header() {
   const { data } = useAccount()
   const publicId = useMatch('/b/:id')?.params.id
   const logout = useAction(() => location.reload())

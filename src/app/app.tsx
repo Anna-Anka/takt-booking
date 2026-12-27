@@ -1,9 +1,9 @@
 import { Routes, Route } from 'react-router-dom'
-import Header from './header/header'
-import AccountPage from './account-page/account-page'
-import PublicCalendar from '../calendar/public-calendar/public-calendar'
+import { Header } from './header/header'
+import { AccountPage } from './account-page/account-page'
+import { PublicCalendar } from '../calendar/public-calendar/public-calendar'
 
-export default function App() {
+export function App() {
   return (
     <>
       <Header />

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Booking } from '../../shared/model'
+import type { Booking } from '@shared/model'
 import { request, json, login, setup, mine, outgoing } from '../support/api'
 
 it('после конфликта сохраняет исходную бронь, после переноса сохраняет историю и отправляет ровно три события', async () => {

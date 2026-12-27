@@ -1,13 +1,18 @@
-import { useData } from '../../api'
-import { type Booking } from '../../../shared/model'
-import { instant } from '../../../shared/time'
-import Details from '../details/details'
+import { useData } from '@/api'
+import { type Booking } from '@shared/model'
+import { instant } from '@shared/time'
+import { Details } from '../details/details'
 
-export default function Mine() {
+export function Mine() {
   const { data, error } = useData<Booking[]>('/mine')
 
-  if (error) return <p role="alert">{error.message}</p>
-  if (!data) return <p>Загрузка…</p>
+  if (error) {
+    return <p role="alert">{error.message}</p>
+  }
+
+  if (!data) {
+    return <p>Загрузка…</p>
+  }
 
   const upcoming = data
     .filter((b) => b.status !== 'cancelled' && instant(b.date, b.end) > Date.now())

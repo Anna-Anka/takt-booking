@@ -1,16 +1,19 @@
-import Modal from '../../ui/modal/modal'
-import Editor from '../../rooms/editor/editor'
-import Reserve from '../../bookings/reserve/reserve'
-import Details from '../../bookings/details/details'
+import { Modal } from '@/ui/modal/modal'
+import { Editor } from '@/rooms/editor/editor'
+import { Reserve } from '@/bookings/reserve/reserve'
+import { Details } from '@/bookings/details/details'
 import type { Panel, CalendarProps, useCalendar } from '../use-calendar'
 
 type Props = CalendarProps &
   Pick<
     ReturnType<typeof useCalendar>,
     'date' | 'rooms' | 'bookings' | 'move' | 'beginMove' | 'done'
-  > & { panel: Panel; close: () => void }
+  > & {
+    panel: Panel
+    close: () => void
+  }
 
-export default function CalendarPanel({
+export function CalendarPanel({
   panel,
   close,
   rooms,

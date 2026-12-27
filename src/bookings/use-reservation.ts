@@ -1,8 +1,9 @@
+import type { SubmitEvent } from 'react'
 import { useState } from 'react'
-import { schedule } from '../../shared/time'
-import { quote } from '../../shared/pricing'
-import { type Room, type Booking } from '../../shared/model'
-import { SLOTS_PER_HOUR } from '../../shared/units'
+import { schedule } from '@shared/time'
+import { quote } from '@shared/pricing'
+import { type Room, type Booking } from '@shared/model'
+import { SLOTS_PER_HOUR } from '@shared/units'
 import { useAction } from '../api'
 
 export type ReservationProps = {
@@ -40,9 +41,8 @@ export function useReservation({
   const price = quote(day, start, end)
   const [review, setReview] = useState(price)
   const changed = review !== price
-  const label = move ? 'Подтвердить перенос' : 'Забронировать'
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (changed) {
@@ -74,5 +74,13 @@ export function useReservation({
     action.reset()
   }
 
-  return { day, limit, end, options, price, changed, label, action, submit, choose }
+  return {
+    day,
+    limit,
+    end,
+    options,
+    price,
+    choose,
+    confirmation: { changed, pending: action.isPending, error: action.error?.message, submit },
+  }
 }

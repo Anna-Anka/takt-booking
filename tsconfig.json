@@ -9,7 +9,8 @@
     "noEmit": true,
     "types": ["node", "vite/client"],
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "paths": { "@/*": ["./src/*"], "@shared/*": ["./shared/*"], "@server/*": ["./server/*"] }
   },
-  "include": ["src", "server", "tests", "shared"]
+  "include": ["src", "server", "tests", "shared", "vite.config.ts"]
 }

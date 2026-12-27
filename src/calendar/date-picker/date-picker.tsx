@@ -1,22 +1,24 @@
-import { today, instant } from '../../../shared/time'
-import { DAY_MS, FIRST_DATE, LAST_DATE } from '../../../shared/units'
+import type { ChangeEvent } from 'react'
+import { today, instant } from '@shared/time'
+import { DAY_MS, FIRST_DATE, LAST_DATE } from '@shared/units'
 import s from './date-picker.module.css'
 
-export default function DatePicker({
-  date,
-  setDate,
-}: {
+type Props = {
   date: string
   setDate: (value: string) => void
-}) {
+}
+
+export function DatePicker({ date, setDate }: Props) {
   function shift(delta: number) {
     setDate(today(instant(date, 0) + delta * DAY_MS))
   }
 
-  function change(event: React.ChangeEvent<HTMLInputElement>) {
+  function change(event: ChangeEvent<HTMLInputElement>) {
     const { value, validity } = event.target
 
-    if (value && validity.valid) setDate(value)
+    if (value && validity.valid) {
+      setDate(value)
+    }
   }
 
   return (

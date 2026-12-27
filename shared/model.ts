@@ -59,11 +59,20 @@ export const roomInput = z.object({
 
 export type Day = z.infer<typeof day>
 
-export type Room = z.infer<typeof roomInput> & { id: string }
+export type Room = z.infer<typeof roomInput> & {
+  id: string
+}
 
-export type Business = { id: string; name: string }
+export type Business = {
+  id: string
+  name: string
+}
 
-export type Slot = { room: string; start: number; end: number }
+export type Slot = {
+  room: string
+  start: number
+  end: number
+}
 
 export type Booking = Slot & {
   id: string

@@ -29,8 +29,9 @@ export async function checkLargeCalendar({ admin, client, app, link, click }) {
       true,
     )
 
-    if (process.env.SHOTS)
+    if (process.env.SHOTS) {
       await page.screenshot({ path: '.codex/' + page.viewportSize().width + '.png' })
+    }
   }
 
   for (const width of [390, 768, 1440, 1920]) {

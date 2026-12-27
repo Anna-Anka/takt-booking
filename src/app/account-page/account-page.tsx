@@ -1,17 +1,26 @@
-import { useAccount } from '../../api'
-import Login from '../../auth/login/login'
-import Calendar from '../../calendar/calendar'
-import Mine from '../../bookings/mine/mine'
-import CreateStudio from '../create-studio/create-studio'
+import { useAccount } from '@/api'
+import { Login } from '@/auth/login/login'
+import { Calendar } from '@/calendar/calendar'
+import { Mine } from '@/bookings/mine/mine'
+import { CreateStudio } from '../create-studio/create-studio'
 import s from './account-page.module.css'
 
-export default function AccountPage({ mine = false }: { mine?: boolean }) {
+type Props = {
+  mine?: boolean
+}
+
+export function AccountPage({ mine = false }: Props) {
   const { data, error } = useAccount()
 
-  if (error) return <p role="alert">Сервис недоступен. Обновите страницу.</p>
-  if (!data) return <p>Загрузка…</p>
+  if (error) {
+    return <p role="alert">Сервис недоступен. Обновите страницу.</p>
+  }
 
-  if (!data.phone)
+  if (!data) {
+    return <p>Загрузка…</p>
+  }
+
+  if (!data.phone) {
     return (
       <section className={s.welcome}>
         <small>Такт / аренда студий</small>
@@ -20,8 +29,13 @@ export default function AccountPage({ mine = false }: { mine?: boolean }) {
         <Login />
       </section>
     )
-  if (mine) return <Mine />
-  if (data.business)
+  }
+
+  if (mine) {
+    return <Mine />
+  }
+
+  if (data.business) {
     return (
       <Calendar
         key="admin"
@@ -29,6 +43,7 @@ export default function AccountPage({ mine = false }: { mine?: boolean }) {
         admin
       />
     )
+  }
 
   return (
     <section className={s.welcome}>

@@ -1,6 +1,12 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
 import { db, rows, sql } from './db'
 
+type QueuedEvent = {
+  id: string
+  payload: object
+  attempts: number
+}
+
 const MAX_ATTEMPTS = 6
 const BATCH_SIZE = 20
 const TIMEOUT_MS = 3000
@@ -20,7 +26,7 @@ export function valid(body: string, signature: string) {
 }
 
 export async function deliver(url: string) {
-  const batch = await rows<{ id: string; payload: object; attempts: number }>(
+  const batch = await rows<QueuedEvent>(
     db,
     sql`
       select *

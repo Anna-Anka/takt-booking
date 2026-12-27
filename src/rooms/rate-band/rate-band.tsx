@@ -1,6 +1,8 @@
-import { type Day } from '../../../shared/model'
-import { time } from '../../../shared/time'
-import { KOPECKS_PER_RUBLE, SLOTS_PER_DAY } from '../../../shared/units'
+import { SelectField } from '@/ui/select-field/select-field'
+import { InputField } from '@/ui/input-field/input-field'
+import { type Day } from '@shared/model'
+import { time } from '@shared/time'
+import { KOPECKS_PER_RUBLE, SLOTS_PER_DAY } from '@shared/units'
 
 type Band = Day['bands'][number]
 type Props = {
@@ -11,7 +13,7 @@ type Props = {
   remove: (index: number) => void
 }
 
-export default function RateBand({ day, index, change, split, remove }: Props) {
+export function RateBand({ day, index, change, split, remove }: Props) {
   const { bands, open } = day
   const band = bands[index]
   const slots = Array.from({ length: SLOTS_PER_DAY + 1 }, (_, i) => i)
@@ -22,38 +24,34 @@ export default function RateBand({ day, index, change, split, remove }: Props) {
     <fieldset>
       <legend>С {time(start)}</legend>
       <div className="row">
-        <label>
-          {index === bands.length - 1 ? 'Закрытие' : 'До'}
-          <select
-            value={band.end}
-            onChange={(event) => change(index, { end: Number(event.target.value) })}
-          >
-            {slots
-              .filter((value) => value > start && value < limit)
-              .map((value) => (
-                <option
-                  key={value}
-                  value={value}
-                >
-                  {time(value)}
-                </option>
-              ))}
-          </select>
-        </label>
-        <label>
-          ₽/час
-          <input
-            type="number"
-            min={1}
-            max={100000}
-            step={0.01}
-            required
-            value={band.rate / KOPECKS_PER_RUBLE || ''}
-            onChange={(event) =>
-              change(index, { rate: Math.round(Number(event.target.value) * KOPECKS_PER_RUBLE) })
-            }
-          />
-        </label>
+        <SelectField
+          label={index === bands.length - 1 ? 'Закрытие' : 'До'}
+          value={band.end}
+          onChange={(end) => change(index, { end })}
+        >
+          {slots
+            .filter((value) => value > start && value < limit)
+            .map((value) => (
+              <option
+                key={value}
+                value={value}
+              >
+                {time(value)}
+              </option>
+            ))}
+        </SelectField>
+        <InputField
+          label="₽/час"
+          type="number"
+          min={1}
+          max={100000}
+          step={0.01}
+          required
+          value={band.rate / KOPECKS_PER_RUBLE || ''}
+          onChange={(event) =>
+            change(index, { rate: Math.round(Number(event.target.value) * KOPECKS_PER_RUBLE) })
+          }
+        />
       </div>
       <div className="row">
         {band.end - start > 1 && (

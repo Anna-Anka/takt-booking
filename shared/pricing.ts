@@ -12,7 +12,9 @@ export function portions(day: Day, start: number, end: number) {
 }
 
 export function quote(day: Day | null, start: number, end: number) {
-  if (!day || start < day.open || end > day.close || end <= start) return null
+  if (!day || start < day.open || end > day.close || end <= start) {
+    return null
+  }
 
   const units = portions(day, start, end).reduce(
     (sum, part) => sum + (part.end - part.start) * part.rate,

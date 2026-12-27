@@ -2,11 +2,11 @@ import { expect, it } from 'vitest'
 import { once } from 'node:events'
 import { serve } from '@hono/node-server'
 import { randomUUID } from 'node:crypto'
-import { deliver, valid, sign } from '../../server/events'
-import { db, rows, sql } from '../../server/db'
-import type { Booking } from '../../shared/model'
+import { deliver, valid, sign } from '@server/events'
+import { db, rows, sql } from '@server/db'
+import type { Booking } from '@shared/model'
 import { request, json, setup, mine } from '../support/api'
-import app from '../../server/app'
+import { app } from '@server/app'
 
 it('отправляет HTTP повторно после 500, получатель подтверждает один раз и отменяет через webhook', async () => {
   const { owner, path, slot, company } = await setup()
@@ -18,7 +18,9 @@ it('отправляет HTTP повторно после 500, получате�
   await once(api, 'listening')
   const address = api.address()
 
-  if (!address || typeof address === 'string') throw Error('Нет адреса API')
+  if (!address || typeof address === 'string') {
+    throw Error('Нет адреса API')
+  }
 
   const send = async (status: string, version: number) => {
     const body = JSON.stringify({
@@ -44,18 +46,22 @@ it('отправляет HTTP повторно после 500, получате�
     fetch: async (req) => {
       const body = await req.text()
 
-      if (!valid(body, req.headers.get('x-signature') ?? ''))
+      if (!valid(body, req.headers.get('x-signature') ?? '')) {
         return new Response(null, { status: 403 })
+      }
 
       const event = JSON.parse(body)
 
-      if (event.business !== company.id) return new Response()
+      if (event.business !== company.id) {
+        return new Response()
+      }
 
       attempts.push(event.eventId)
 
       if (!accepted.has(event.eventId)) {
-        if (!(await send('confirmed', event.booking.version)))
+        if (!(await send('confirmed', event.booking.version))) {
           return new Response(null, { status: 400 })
+        }
 
         accepted.add(event.eventId)
       }
@@ -69,11 +75,15 @@ it('отправляет HTTP повторно после 500, получате�
   try {
     const endpoint = mock.address()
 
-    if (!endpoint || typeof endpoint === 'string') throw Error('Нет адреса получателя')
+    if (!endpoint || typeof endpoint === 'string') {
+      throw Error('Нет адреса получателя')
+    }
 
     const url = 'http://127.0.0.1:' + endpoint.port
 
-    for (let i = 0; i < 50 && !attempts.length; i++) await deliver(url)
+    for (let i = 0; i < 50 && !attempts.length; i++) {
+      await deliver(url)
+    }
 
     expect(attempts).toHaveLength(1)
     expect(await mine(owner)).toMatchObject([{ status: 'confirmed', version: 2 }])

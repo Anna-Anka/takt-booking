@@ -1,16 +1,33 @@
 import { useState } from 'react'
-import { type Booking, type Business, type Room } from '../../shared/model'
-import { today } from '../../shared/time'
+import { type Booking, type Business, type Room } from '@shared/model'
+import { today } from '@shared/time'
 import { useData } from '../api'
 
-type Data = { org: Business; rooms: Room[]; bookings: Booking[] }
+type Data = {
+  org: Business
+  rooms: Room[]
+  bookings: Booking[]
+}
 
 export type Panel =
-  | { type: 'editor'; room?: Room }
-  | { type: 'details'; item: Booking }
-  | { type: 'reserve'; room: string; start: number }
+  | {
+      type: 'editor'
+      room?: Room
+    }
+  | {
+      type: 'details'
+      item: Booking
+    }
+  | {
+      type: 'reserve'
+      room: string
+      start: number
+    }
 
-export type CalendarProps = { business: string; admin: boolean }
+export type CalendarProps = {
+  business: string
+  admin: boolean
+}
 
 export function useCalendar({ business, admin }: CalendarProps) {
   const [date, setDate] = useState(today())

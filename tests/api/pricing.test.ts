@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Booking, Room } from '../../shared/model'
+import type { Booking, Room } from '@shared/model'
 import { tariff, schedule, request, json, setup, mine } from '../support/api'
 
 it('считает цену по дню и двум ставкам, применяет скидку с двух часов включительно', async () => {

@@ -1,24 +1,23 @@
-import { type Booking } from '../../../shared/model'
-import { instant, time } from '../../../shared/time'
-import { rub } from '../../../shared/pricing'
-import { useAction } from '../../api'
+import { type Booking } from '@shared/model'
+import { instant, time } from '@shared/time'
+import { rub } from '@shared/pricing'
+import { useAction } from '@/api'
 
-export default function Details({
-  item,
-  move,
-  close,
-}: {
+type Props = {
   item: Booking
   move?: () => void
   close?: () => void
-}) {
+}
+
+export function Details({ item, move, close }: Props) {
   const action = useAction(close)
   const editable = item.status !== 'cancelled' && instant(item.date, item.start) > Date.now()
   const statuses = { created: 'Забронировано', confirmed: 'Подтверждено', cancelled: 'Отменено' }
 
   function cancel() {
-    if (confirm('Отменить бронирование? Время снова станет доступно.'))
+    if (confirm('Отменить бронирование? Время снова станет доступно.')) {
       action.mutate({ path: '/cancel/' + item.id, data: { version: item.version } })
+    }
   }
 
   return (

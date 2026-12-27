@@ -1,6 +1,6 @@
 import { it, expect } from 'vitest'
-import { day, roomInput } from '../shared/model'
-import { quote } from '../shared/pricing'
+import { day, roomInput } from '@shared/model'
+import { quote } from '@shared/pricing'
 
 const plan = {
   open: 0,
@@ -22,7 +22,9 @@ it('сверяет все интервалы суток с независимы�
     for (let end = start + 1; end <= 48; end++) {
       let total = 0
 
-      for (let slot = start; slot < end; slot++) total += prices[Math.floor(slot / 12)]
+      for (let slot = start; slot < end; slot++) {
+        total += prices[Math.floor(slot / 12)]
+      }
 
       const expected = Math.floor((total * (end - start >= 6 ? 85 : 100) + 100) / 200)
 

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { z } from 'zod'
-import { id, reservation, type Booking } from '../../shared/model'
+import { id, reservation, type Booking } from '@shared/model'
 import { db, rows, sql } from '../db'
 import { user } from '../account'
 import { fail } from '../errors'
@@ -49,7 +49,9 @@ bookingRoutes.post('/cancel/:id', async (c) =>
 bookingRoutes.post('/webhook', async (c) => {
   const body = await c.req.text()
 
-  if (!valid(body, c.req.header('x-signature') ?? '')) fail('Неверная подпись', 403)
+  if (!valid(body, c.req.header('x-signature') ?? '')) {
+    fail('Неверная подпись', 403)
+  }
 
   const data = z
     .object({

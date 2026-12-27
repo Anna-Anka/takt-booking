@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import type { Booking } from '../../shared/model'
+import type { Booking } from '@shared/model'
 import { request, json, login, setup, mine } from '../support/api'
 
 it('отклоняет закрытый день, выход за границы, пустой, обратный и прошедший интервал', async () => {

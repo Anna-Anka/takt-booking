@@ -1,15 +1,15 @@
 import { db, one, sql } from '../db'
 import { fail } from '../errors'
 import { rows } from '../db'
-import { instant, schedule, time } from '../../shared/time'
-import { quote } from '../../shared/pricing'
-import { type Room, type Booking } from '../../shared/model'
+import { instant, schedule, time } from '@shared/time'
+import { quote } from '@shared/pricing'
+import { type Room, type Booking } from '@shared/model'
 
 export async function saveRoom(business: string, room: Omit<Room, 'id'>, id?: string) {
   return db.transaction(async (tx) => {
     const data = JSON.stringify(room.days)
 
-    if (!id)
+    if (!id) {
       return one<Room>(
         tx,
         sql`
@@ -18,10 +18,13 @@ export async function saveRoom(business: string, room: Omit<Room, 'id'>, id?: st
           returning *
         `,
       )
+    }
+
     if (
       !(await one(tx, sql`select id from rooms where id=${id} and business=${business} for update`))
-    )
+    ) {
       fail('Зал не найден', 404)
+    }
 
     const active = await rows<Booking>(
       tx,
@@ -38,8 +41,9 @@ export async function saveRoom(business: string, room: Omit<Room, 'id'>, id?: st
       if (
         instant(item.date, item.end) > Date.now() &&
         !quote(schedule({ ...room, id }, item.date), item.start, item.end)
-      )
+      ) {
         fail('За пределами расписания останется бронь ' + item.date + ' в ' + time(item.start))
+      }
     }
 
     return one<Room>(

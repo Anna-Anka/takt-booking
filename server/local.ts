@@ -12,7 +12,9 @@ const pg = new EmbeddedPostgres({
 
 const fresh = !existsSync('.pg/PG_VERSION')
 
-if (fresh) await pg.initialise()
+if (fresh) {
+  await pg.initialise()
+}
 
 await pg.start()
 

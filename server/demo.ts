@@ -1,6 +1,6 @@
-import { today, instant } from '../shared/time'
-import { quote } from '../shared/pricing'
-import { type Room, type Business } from '../shared/model'
+import { today, instant } from '@shared/time'
+import { quote } from '@shared/pricing'
+import { type Room, type Business } from '@shared/model'
 import { db, migrate, one, sql, pool } from './db'
 import { reserve } from './bookings/reserve'
 
@@ -43,7 +43,9 @@ if (business) {
       `,
     )
 
-    if (!room) throw Error('Не создан зал')
+    if (!room) {
+      throw Error('Не создан зал')
+    }
 
     for (const start of [18 + index * 3, 36 + index]) {
       const end = start + 2
@@ -60,6 +62,8 @@ if (business) {
   }
 
   console.log('Клиентская страница http://127.0.0.1:3100/b/' + business.id)
-} else console.log('У администратора уже есть студия. Данные сохранены без изменений.')
+} else {
+  console.log('У администратора уже есть студия. Данные сохранены без изменений.')
+}
 
 await pool.end()

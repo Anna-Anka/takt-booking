@@ -1,16 +1,20 @@
-import { type Booking, type Room } from '../../../shared/model'
-import { schedule, instant } from '../../../shared/time'
-import { SLOTS_PER_DAY } from '../../../shared/units'
+import { type Booking, type Room } from '@shared/model'
+import { schedule, instant } from '@shared/time'
+import { SLOTS_PER_DAY } from '@shared/units'
 
 function occupiedSlots(bookings: Booking[], move?: Booking) {
   const byRoom = new Map<string, Map<number, Booking>>()
 
   for (const item of bookings) {
-    if (move && move.id === item.id) continue
+    if (move && move.id === item.id) {
+      continue
+    }
 
     const slots = byRoom.get(item.room) ?? new Map<number, Booking>()
 
-    for (let i = item.start; i < item.end; i++) slots.set(i, item)
+    for (let i = item.start; i < item.end; i++) {
+      slots.set(i, item)
+    }
 
     byRoom.set(item.room, slots)
   }
